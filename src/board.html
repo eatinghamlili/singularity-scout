@@ -498,6 +498,27 @@ a { color: var(--accent-ink); }
 .planboard[data-tool="draw"] .inkrow, .planboard[data-tool="move"] .stepbtns, .planboard[data-tool="erase"] .erasehint { display: flex; }
 .inkrow #planClear { min-height: 40px; margin-left: auto; padding-inline: 12px; }
 .movehint { margin: 0; font-size: 13px; align-self: center; }
+#routeDlg { width: min(760px, calc(100vw - 32px)); }
+.routedlg textarea { font-family: var(--f-mono); font-size: 14px; min-height: 96px; }
+.routefile { display: flex; align-items: center; gap: 10px; position: relative; }
+.routefile input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.routefile label.btn { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
+.routefile:focus-within label.btn { outline: 2px solid var(--glow); outline-offset: 2px; }
+.routeprev { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.routefield .routesvg { touch-action: auto; width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+.routeside { display: flex; flex-direction: column; gap: 10px; }
+.routeside .hint { margin: 0; }
+.routestatus { margin: 0; font-size: 15px; font-weight: 600; }
+.routestatus.bad { color: var(--bad); }
+.routeturn { display: flex; gap: 8px; }
+.routeturn .btn { min-height: 44px; }
+#routeMirror[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (max-width: 560px) {
+  #routeDlg { width: 100%; }
+  .routeprev { grid-template-columns: 1fr; }
+  .routefield { width: min(100%, 300px); margin-inline: auto; }
+  .stepbtns .movehint { display: none; }
+}
 .viewnote { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); font-size: 14px; }
 .planboard.viewer .toolrow, .planboard.viewer .subrow { display: none; }
 .planempty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; height: 100%; min-height: 260px; padding: 20px; }
@@ -1983,6 +2004,23 @@ input, textarea { caret-color: var(--accent); }
 <dialog id="photoDlg"><form class="dlg" id="photoForm" method="dialog"></form></dialog>
 <dialog id="planDlg" tabindex="-1" aria-label="Practice field"><div class="dlg" id="planForm"></div></dialog>
 <dialog id="matchDlg" tabindex="-1"><form class="dlg" id="matchForm" method="dialog"></form></dialog>
+
+<dialog id="routeDlg" tabindex="-1" aria-labelledby="routeTitle">
+  <form class="dlg routedlg" method="dialog">
+    <div class="dlghead"><div><h2 id="routeTitle">Add a Pedro route</h2><small>Paste the path code from your OpMode, or choose the file the Pedro Pathing Visualizer saved.</small></div><button type="button" class="x" id="routeX" aria-label="Close">×</button></div>
+    <label class="fld">Path code or Visualizer file<textarea id="routeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="new BezierLine(new Pose(56, 8), new Pose(56, 36))"></textarea></label>
+    <div class="routefile"><label class="btn" for="routeFile">Choose a file</label><input type="file" id="routeFile" accept=".pp,.json,.txt,.java,.kt"><span class="hint" id="routeFileName"></span></div>
+    <div class="routeprev">
+      <div class="routefield" id="routeField"></div>
+      <div class="routeside">
+        <p id="routeStatus" class="routestatus" role="status">Paste a route or choose a file.</p>
+        <div class="routeturn"><button type="button" class="btn" id="routeTurn">Turn 90°</button><button type="button" class="btn" id="routeMirror" aria-pressed="false">Mirror</button></div>
+        <p class="hint">If it lands in the wrong spot, turn or mirror it until it matches the field. This device remembers how.</p>
+      </div>
+    </div>
+    <div class="dlgfoot"><button type="button" class="btn" id="routeNo">Cancel</button><button type="button" class="btn primary" id="routeAdd" disabled>Add to Auto</button></div>
+  </form>
+</dialog>
 
 <dialog id="confirmDlg">
   <form class="dlg" method="dialog">
@@ -5436,7 +5474,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
           <div class="subrow">
             <div class="inkrow">${INKS.map(([c, l]) => `<button type="button" class="swatch" data-ink="${c}" style="--sw:${c}" aria-label="${l}" aria-pressed="${strat.ink === c}"></button>`).join("")}
               <label class="check arrowchk"><input type="checkbox" id="arrowChk" ${strat.arrow ? "checked" : ""}> Arrow</label><button type="button" class="btn" id="planClear">Clear</button></div>
-            <div class="stepbtns"><button type="button" class="btn" id="planReset" title="Put this step's robots back where they start">Reset robots</button><span class="hint movehint">Robots start each step where the last one ended.</span></div>
+            <div class="stepbtns"><button type="button" class="btn" id="planReset" title="Put this step's robots back where they start">Reset robots</button><button type="button" class="btn" id="planRoute" title="Bring in a route from Pedro Pathing">Pedro route</button><span class="hint movehint">Robots start each step where the last one ended.</span></div>
             <p class="erasehint">Tap a line, or swipe across several, to erase them.</p>
           </div>
         </div>
@@ -5461,7 +5499,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     // a dot on each part of the match that has something planned
     box.querySelectorAll("[data-step]").forEach(b => { const st = plan && plan.steps[b.dataset.step]; b.querySelector(".stepdot").hidden = !(st && (Object.keys(st.ink).length || Object.keys(st.bots).length)); });
     const prevTxt = (plan?.note || "").replace(/\s+/g, " ").trim(); $("notePrev").textContent = prevTxt || (canPlan() ? "Tap to add" : "Nothing yet");
-    box.querySelectorAll("[data-tool], .swatch, #arrowChk, #planReset, #planClear, #planDel, #planNote, #planTitle").forEach(el => { el.disabled = !canPlan(); });
+    box.querySelectorAll("[data-tool], .swatch, #arrowChk, #planReset, #planRoute, #planClear, #planDel, #planNote, #planTitle").forEach(el => { el.disabled = !canPlan(); });
     $("planUndo").disabled = !strat.undo.some(u => u.id === strat.id);
     $("planBoard").classList.toggle("viewer", !canPlan()); $("viewNote").hidden = canPlan(); $("viewNote").textContent = canPlan() ? "" : "View only · " + planNo();
     if (!strat.playing) { $("planPlay").textContent = "Play"; $("planPlay").setAttribute("aria-pressed", "false"); }
@@ -5507,6 +5545,133 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     }
     strat.playing = false; strat.busy = false; strat.step = back; renderStrat();
   }
+  // ---- Pedro Pathing routes: the path code from an OpMode, or the file the Pedro Visualizer saves ----
+  // Pedro measures in inches on a 144-inch field: (0,0) is the bottom-left corner, x goes right, y goes up.
+  const PEDRO_FIELD = 144;
+  function pedroNum(src) {   // a number, or plain arithmetic such as 144 - 12 or 72.0 / 2
+    const t = String(src).replace(/\s+/g, "").replace(/(\d)[fFdD](?![\w.])/g, "$1"); let i = 0;
+    const atom = () => {
+      if (t[i] === "(") { i++; const v = sum(); if (t[i] !== ")") throw 0; i++; return v; }
+      if (t[i] === "-") { i++; return -atom(); } if (t[i] === "+") { i++; return atom(); }
+      const m = /^(\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/.exec(t.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]);
+    };
+    const prod = () => { let v = atom(); while (t[i] === "*" || t[i] === "/") { const o = t[i++], w = atom(); v = o === "*" ? v * w : v / w; } return v; };
+    const sum = () => { let v = prod(); while (t[i] === "+" || t[i] === "-") { const o = t[i++], w = prod(); v = o === "+" ? v + w : v - w; } return v; };
+    try { const v = sum(); return i === t.length && Number.isFinite(v) ? v : null; } catch { return null; }
+  }
+  function splitArgs(src) { const out = []; let d = 0, cur = ""; for (const ch of src) { if (ch === "(" || ch === "[" || ch === "{") d++; if (ch === ")" || ch === "]" || ch === "}") d--; if (ch === "," && d === 0) { out.push(cur.trim()); cur = ""; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; }
+  function argsAt(text, open) { let d = 0; for (let j = open; j < text.length; j++) { if (text[j] === "(") d++; else if (text[j] === ")" && --d === 0) return text.slice(open + 1, j); } return null; }
+  function pedroFromCode(raw) {
+    const text = raw.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
+    const vars = new Map();
+    const resolve = (arg) => {
+      arg = arg.trim();
+      const mir = /\.mirror\(\s*\)$/.test(arg); if (mir) { const v = resolve(arg.replace(/\.mirror\(\s*\)$/, "")); return v && { x: PEDRO_FIELD - v.x, y: v.y }; }
+      if (vars.has(arg)) return vars.get(arg);
+      const m = /^(?:new\s+(?:Pose|Point|Pose2d|Pose2D|Vector2d)|[\w.]*\bof)\s*\(/.exec(arg); if (!m) return null;
+      const a = splitArgs(arg.slice(m[0].length, arg.lastIndexOf(")")));
+      if (a.length === 1) return resolve(a[0]);
+      const x = pedroNum(a[0]), y = pedroNum(a[1]); return x != null && y != null ? { x, y } : null;
+    };
+    // named spots first: Pose scorePose = new Pose(60, 85, Math.toRadians(135));
+    for (const m of text.matchAll(/\b(\w+)\s*=\s*(new\s+(?:Pose|Point|Pose2d|Pose2D)\s*|[\w.]*\bof\s*)\(/g)) {
+      const inner = argsAt(text, m.index + m[0].length - 1); if (inner == null) continue;
+      const v = resolve(m[2].trim() + "(" + inner + ")"); if (v) vars.set(m[1], v);
+    }
+    const paths = [];
+    for (const m of text.matchAll(/(new\s+Bezier(?:Line|Curve)|Paths\s*\.\s*(?:line|curve|through)|(?:^|[^\w.])(?:line|curve|through))\s*\(/g)) {
+      const inner = argsAt(text, m.index + m[0].length - 1); if (inner == null) continue;
+      let args = splitArgs(inner);
+      if (args.length === 1 && /^new\s+Point\s*\[\]/.test(args[0])) args = splitArgs(args[0].replace(/^new\s+Point\s*\[\]\s*\{|\}$/g, ""));
+      const pts = args.map(resolve); if (pts.length < 2 || pts.some(x => !x)) continue;
+      paths.push({ kind: /through/.test(m[1]) ? "through" : "curve", pts });
+    }
+    return paths.length ? { start: paths[0].pts[0], paths } : null;
+  }
+  function pedroFromFile(o) {
+    if (!o || typeof o !== "object" || !o.startPoint || !Array.isArray(o.lines)) return null;
+    const P = (q) => q && Number.isFinite(+q.x) && Number.isFinite(+q.y) ? { x: +q.x, y: +q.y } : null;
+    let at = P(o.startPoint); if (!at) return null;
+    const start = at, paths = [], byId = new Map(o.lines.map(l => [l && l.id, l]));
+    const seq = Array.isArray(o.sequence) ? o.sequence.filter(x => x && x.kind === "path").map(x => byId.get(x.lineId)).filter(Boolean) : [];
+    const walk = (l) => {
+      if (!l || typeof l !== "object") return;
+      if (Array.isArray(l.segments)) { l.segments.forEach(walk); return; }
+      const end = P(l.endPoint); if (!end) return;
+      const ctrl = (l.controlPoints || []).map(P).filter(Boolean), thru = (l.throughPoints || []).map(P).filter(Boolean);
+      paths.push(thru.length && !ctrl.length ? { kind: "through", pts: [at, ...thru, end] } : { kind: "curve", pts: [at, ...ctrl, end] }); at = end;
+    };
+    (seq.length ? seq : o.lines).forEach(walk);
+    return paths.length ? { start, paths } : null;
+  }
+  function readRoute(text) {
+    const t = String(text || "").trim(); if (!t) return null;
+    if (/^[{[]/.test(t)) { try { const r = pedroFromFile(JSON.parse(t)); if (r) return r; } catch { /* not a file: read it as code */ } }
+    return pedroFromCode(t);
+  }
+  // Pedro inches to field units (0-1000, y down), turned and mirrored the way this device was set up
+  let routeOrient = { rot: 0, mir: false };
+  try { const o = JSON.parse(localStorage.getItem("ss51-pedro") || "null"); if (o && [0, 1, 2, 3].includes(o.rot)) routeOrient = { rot: o.rot, mir: !!o.mir }; } catch {}
+  function pedroToField(q) {
+    let u = q.x / PEDRO_FIELD, v = 1 - q.y / PEDRO_FIELD;
+    if (routeOrient.mir) u = 1 - u;
+    for (let r = 0; r < routeOrient.rot; r++) [u, v] = [1 - v, u];   // a quarter turn clockwise
+    const c = (n) => Math.max(0, Math.min(1000, Math.round(n * 1000)));
+    return { x: c(u), y: c(v) };
+  }
+  function routeLines(route) {   // each path as field points; curves are sampled finely enough to look smooth
+    const bez = (pts, t) => { let q = pts; while (q.length > 1) q = q.slice(1).map((b, i) => ({ x: q[i].x + (b.x - q[i].x) * t, y: q[i].y + (b.y - q[i].y) * t })); return q[0]; };
+    return route.paths.map(r => {
+      const raw = r.kind === "through" || r.pts.length === 2 ? r.pts : Array.from({ length: 33 }, (_, i) => bez(r.pts, i / 32));
+      const out = []; for (const q of raw.map(pedroToField)) { const l = out[out.length - 1]; if (!l || l.x !== q.x || l.y !== q.y) out.push(q); }
+      return out.slice(0, 600);
+    }).filter(l => l.length > 1);
+  }
+  const pedro = { parsed: null };
+  function renderRoute() {
+    const r = pedro.parsed, lines = r ? routeLines(r) : [], ink = strat.ink, s0 = r ? pedroToField(r.start) : null, side = (planBots(strat.id).find(b => b.us) || {}).side || "red";
+    $("routeField").innerHTML = `<svg class="fieldsvg routesvg" viewBox="0 0 1000 1000" role="img" aria-label="Where the route lands on the field">
+      <defs><marker id="rarr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${ink}"/></marker></defs>
+      <rect class="fbg" x="0" y="0" width="1000" height="1000"/>${FIELD_IMG ? `<image href="${esc(FIELD_IMG)}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/>` : ""}
+      ${lines.map(l => `<polyline points="${l.map(q => q.x + "," + q.y).join(" ")}" fill="none" stroke="${ink}" stroke-width="${INK_W}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rarr)"/>`).join("")}
+      ${s0 ? `<g class="bot us ${side}" transform="translate(${s0.x} ${s0.y})"><rect x="-58" y="-58" width="116" height="116" rx="18"/><text y="14">${esc(settings.us)}</text></g>` : ""}</svg>`;
+    const typed = $("routeText").value.trim();
+    $("routeStatus").textContent = r ? `Found ${lines.length} path${lines.length === 1 ? "" : "s"}. Our robot starts at (${Math.round(r.start.x)}, ${Math.round(r.start.y)}).`
+      : typed ? "No route found. Paste code that uses BezierLine, BezierCurve or Paths.line / curve, or a file the Pedro Visualizer saved." : "Paste a route or choose a file.";
+    $("routeStatus").classList.toggle("bad", !r && !!typed);
+    $("routeAdd").disabled = !lines.length;
+    $("routeAdd").textContent = `Add to ${STEPS.find(([k]) => k === strat.step)[1]}`;
+    $("routeMirror").setAttribute("aria-pressed", String(routeOrient.mir));
+  }
+  function openRoute() {
+    if (!canPlan() || !strat.id) return;
+    pedro.parsed = readRoute($("routeText").value); $("routeFileName").textContent = "";
+    renderRoute(); $("routeDlg").showModal();
+    if (matchMedia("(hover: hover)").matches) $("routeText").focus(); else $("routeDlg").focus();   // no keyboard popping up on a phone
+  }
+  function addRoute() {
+    const id = strat.id, step = strat.step, r = pedro.parsed; if (!id || !r || !canPlan()) return;
+    const lines = routeLines(r); if (!lines.length) return;
+    const now = Date.now(), ink = {}, keys = [];
+    lines.forEach((l, i) => { const k = rid() + i; keys.push(k); ink[k] = { c: strat.ink, w: INK_W, a: true, p: l.map(q => q.x + "," + q.y).join(" "), by: uid, at: now + i }; });
+    const plan = plans.get(id), us = planBots(id).find(b => b.us), patch = { ink };
+    const u = { id, step, multi: keys.map(k => ({ ink: k, prev: null })) };
+    if (us) { const s0 = pedroToField(r.start); u.bot = us.k; u.prev = plan && plan.steps[step].bots[us.k] || null; patch.bots = { [us.k]: s0 }; }
+    strat.undo.push(u); savePlan(id, { steps: { [step]: patch } });
+    $("routeDlg").close(); strat.tool = "move"; renderStrat();
+    toast(`Route added to ${STEPS.find(([k]) => k === step)[1]} · Undo takes it back`);
+  }
+  $("routeText").addEventListener("input", () => { pedro.parsed = readRoute($("routeText").value); renderRoute(); });
+  $("routeFile").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    if (f.size > 2_000_000) { $("routeFileName").textContent = "That file is too big to be a route."; return; }
+    $("routeText").value = await f.text(); $("routeFileName").textContent = f.name;
+    pedro.parsed = readRoute($("routeText").value); renderRoute();
+  });
+  $("routeTurn").onclick = () => { routeOrient.rot = (routeOrient.rot + 1) % 4; try { localStorage.setItem("ss51-pedro", JSON.stringify(routeOrient)); } catch {} renderRoute(); };
+  $("routeMirror").onclick = () => { routeOrient.mir = !routeOrient.mir; try { localStorage.setItem("ss51-pedro", JSON.stringify(routeOrient)); } catch {} renderRoute(); };
+  $("routeAdd").onclick = addRoute;
+  $("routeNo").onclick = $("routeX").onclick = () => $("routeDlg").close();
   // follow one finger (or the mouse) until it lifts; a second finger meanwhile is ignored
   function track(svg, e, onMove, onEnd) {
     const pid = e.pointerId;
@@ -5580,13 +5745,16 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
       const at = strat.undo.map(x => x.id).lastIndexOf(id); if (at < 0) return;
       const u = strat.undo.splice(at, 1)[0], back = (v) => v ? { ...v, by: uid } : null;   // a line put back is saved as yours
       strat.step = u.step;
-      if (u.multi) savePlan(u.id, { steps: { [u.step]: { ink: Object.fromEntries(u.multi.map(x => [x.ink, back(x.prev)])) } } });
-      else if (u.bots) savePlan(u.id, { steps: { [u.step]: { bots: u.bots } } });
-      else if (u.bot) savePlan(u.id, { steps: { [u.step]: { bots: { [u.bot]: u.prev } } } });
-      else if (u.ink) savePlan(u.id, { steps: { [u.step]: { ink: { [u.ink]: back(u.prev) } } } });
+      const st = {};
+      if (u.multi) st.ink = Object.fromEntries(u.multi.map(x => [x.ink, back(x.prev)]));
+      else if (u.ink) st.ink = { [u.ink]: back(u.prev) };
+      if (u.bots) st.bots = u.bots;
+      else if (u.bot) st.bots = { [u.bot]: u.prev ?? null };
+      savePlan(u.id, { steps: { [u.step]: st } });
       renderStrat(); return;
     }
     if (b.id === "planPlay") { playPlan(); return; }
+    if (b.id === "planRoute") { openRoute(); return; }
     if (b.id === "planStart") { const nid = "f" + rid(); strat.id = nid; strat.step = "auto"; strat.built = null; savePlan(nid, { title: "Practice plan 1" }); renderStrat(); return; }
     if (b.id === "planReset") {
       const own = plan ? plan.steps[step].bots : {}, keys = Object.keys(own); if (!keys.length) { toast("The robots are already where they start in this step."); return; }
