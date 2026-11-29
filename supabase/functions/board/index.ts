@@ -5,6 +5,7 @@
 //   - only your own ratings can be changed
 //   - the roster and the board settings (alliance size, weights) are for leads
 //   - match plans are changed by strategists and leads
+//   - the team's saved Pedro routes are changed by leads
 //   - our team stays Team 51
 // A sign-in only lasts while the scout's code stays the same: a new code signs every device out.
 // Wrong codes are limited per connection, every 10 minutes and every day, so codes can't be guessed.
@@ -31,7 +32,7 @@ const fail = (status: number, code: string, message: string) => json({ error: co
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const PATH = /^(settings\/main|scouts\/[A-Za-z0-9_-]{1,40}|requests\/[0-9]{4}-[A-Z0-9]{1,30}|events\/[0-9]{4}-[A-Z0-9]{1,30}|events\/[0-9]{4}-[A-Z0-9]{1,30}\/teams\/[0-9]{1,6}|events\/[0-9]{4}-[A-Z0-9]{1,30}\/matches\/[A-Za-z0-9_-]{1,24}|events\/[0-9]{4}-[A-Z0-9]{1,30}\/plans\/[A-Za-z0-9_-]{1,24})$/;
+const PATH = /^(settings\/main|scouts\/[A-Za-z0-9_-]{1,40}|requests\/[0-9]{4}-[A-Z0-9]{1,30}|events\/[0-9]{4}-[A-Z0-9]{1,30}|events\/[0-9]{4}-[A-Z0-9]{1,30}\/teams\/[0-9]{1,6}|events\/[0-9]{4}-[A-Z0-9]{1,30}\/matches\/[A-Za-z0-9_-]{1,24}|events\/[0-9]{4}-[A-Z0-9]{1,30}\/plans\/[A-Za-z0-9_-]{1,24}|routes\/[A-Za-z0-9_-]{1,24})$/;
 const KEYS: [RegExp, string[] | null][] = [
   [/^settings\/main$/, ["us", "event", "size", "weights"]],
   [/^scouts\//, ["name", "lead", "strategist", "color", "createdAt", "hash", "pending"]],
@@ -39,6 +40,7 @@ const KEYS: [RegExp, string[] | null][] = [
   [/\/teams\//, ["number", "name", "city", "ev", "season", "loadedAt", "status", "dnp", "tags", "ratings", "notes", "aiRecap", "mobility", "photo", "assigned", "tiers"]],
   [/\/matches\//, ["label", "notes"]],
   [/\/plans\//, ["title", "match", "note", "steps", "by", "at", "gone"]],
+  [/^routes\//, ["name", "start", "paths", "rot", "mir", "by", "at", "gone"]],
   [/^events\/[^/]+$/, ["season", "code", "name", "start", "end", "city", "regionCode", "type", "teamCount", "hasUs", "source", "loadedAt", "loadedBy", "live", "starred", "starredBy", "starredAt"]],
 ];
 const TOKEN_DAYS = 45;
@@ -486,6 +488,26 @@ function checkPlan(data: any, uid: string) {
   return null;
 }
 
+// a saved Pedro route: start and path points in Pedro inches (a 144-inch field), how it's turned, and who saved it
+const isInch = (v: unknown) => isNum(v) && (v as number) >= -50 && (v as number) <= 200;
+function checkRoute(data: any, uid: string) {
+  if ("name" in data && !(typeof data.name === "string" && data.name.trim() && data.name.length <= 40)) return "Route names are 1 to 40 characters.";
+  if ("start" in data && !(isObj(data.start) && Object.keys(data.start).length === 2 && isInch(data.start.x) && isInch(data.start.y))) return "That route couldn't be saved.";
+  if ("paths" in data) {
+    if (!Array.isArray(data.paths) || !data.paths.length || data.paths.length > 40) return "A route has 1 to 40 paths.";
+    for (const x of data.paths) {
+      if (!isObj(x) || Object.keys(x).some((f) => f !== "k" && f !== "p") || (x.k !== "c" && x.k !== "t")) return "That route couldn't be saved.";
+      if (!Array.isArray(x.p) || x.p.length < 2 || x.p.length > 12 || !x.p.every((q: unknown) => Array.isArray(q) && q.length === 2 && isInch(q[0]) && isInch(q[1]))) return "That route couldn't be saved.";
+    }
+  }
+  if ("rot" in data && ![0, 1, 2, 3].includes(data.rot)) return "That route couldn't be saved.";
+  if ("mir" in data && typeof data.mir !== "boolean") return "That route couldn't be saved.";
+  if ("by" in data && data.by !== uid) return "That route couldn't be saved.";
+  if ("at" in data && !isTime(data.at)) return "That route's time isn't valid.";
+  if ("gone" in data && typeof data.gone !== "boolean") return "That route couldn't be saved.";
+  return null;
+}
+
 async function applyOp(op: any, me: string | null, meDoc: Record<string, any> | null, rosterEmpty: boolean) {
   const kind = op?.kind, path = String(op?.path || "");
   let data = op?.data;
@@ -552,6 +574,11 @@ async function applyOp(op: any, me: string | null, meDoc: Record<string, any> | 
     if (data.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(data.color))) return "That color isn't allowed.";
   }
 
+  if (path.startsWith("routes/")) {
+    if (kind !== "merge") return "Routes are only ever merged into.";
+    if (!lead) return "Only leads change the team's saved routes.";
+    const rt = checkRoute(data, uid); if (rt) return rt;
+  }
   if (/\/plans\//.test(path)) {
     if (kind !== "merge") return "Plans are only ever merged into.";
     // match plans are drawn by strategists and leads; everyone else can only look

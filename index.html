@@ -534,6 +534,17 @@ a { color: var(--accent-ink); }
 .routeside { display: flex; flex-direction: column; gap: 10px; }
 .routeside .hint { margin: 0; }
 .routestatus { margin: 0; font-size: 15px; font-weight: 600; }
+.routetabs { width: min(100%, 360px); grid-template-columns: 1fr 1fr; }
+.routelist { display: flex; flex-wrap: wrap; gap: 8px; max-height: 168px; overflow-y: auto; padding: 2px; }
+.routeitem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.routeitem b { font-size: 15px; } .routeitem small { font-size: 12.5px; color: var(--muted); }
+.routeitem[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+@media (hover: hover) { .routeitem:hover { border-color: var(--accent); } }
+.routeitem:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.routename { display: flex; align-items: flex-end; gap: 8px; } .routename .fld { flex: 1; min-width: 0; }
+.routename .btn { min-height: 44px; flex: none; }
+.linkbtn.routedel { align-self: flex-start; color: var(--bad); min-height: 44px; }
+#routeDlg:focus { outline: none; }   /* focused only so a phone keyboard doesn't pop up; the content gets the focus ring */
 .routestatus.bad { color: var(--bad); }
 .routeturn { display: flex; gap: 8px; }
 .routeturn .btn { min-height: 44px; }
@@ -2032,15 +2043,21 @@ input, textarea { caret-color: var(--accent); }
 
 <dialog id="routeDlg" tabindex="-1" aria-labelledby="routeTitle">
   <form class="dlg routedlg" method="dialog">
-    <div class="dlghead"><div><h2 id="routeTitle">Add a Pedro route</h2><small>Paste the path code from your OpMode, or choose the file the Pedro Pathing Visualizer saved.</small></div><button type="button" class="x" id="routeX" aria-label="Close">×</button></div>
-    <label class="fld">Path code or Visualizer file<textarea id="routeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="new BezierLine(new Pose(56, 8), new Pose(56, 36))"></textarea></label>
-    <div class="routefile"><label class="btn" for="routeFile">Choose a file</label><input type="file" id="routeFile" accept=".pp,.json,.txt,.java,.kt"><span class="hint" id="routeFileName"></span></div>
+    <div class="dlghead"><div><h2 id="routeTitle">Pedro routes</h2><small id="routeSub"></small></div><button type="button" class="x" id="routeX" aria-label="Close">×</button></div>
+    <div class="pviewsw routetabs" id="routeTabs" role="group" aria-label="Saved or new route"><button type="button" data-rview="saved" aria-pressed="true">Saved routes</button><button type="button" data-rview="new" aria-pressed="false">New route</button></div>
+    <div class="routelist" id="routeList" role="group" aria-label="Saved routes"></div>
+    <div class="routenew" id="routeNew" hidden>
+      <label class="fld">Path code or Visualizer file<textarea id="routeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="new BezierLine(new Pose(56, 8), new Pose(56, 36))"></textarea></label>
+      <div class="routefile"><label class="btn" for="routeFile">Choose a file</label><input type="file" id="routeFile" accept=".pp,.json,.txt,.java,.kt"><span class="hint" id="routeFileName"></span></div>
+    </div>
     <div class="routeprev">
       <div class="routefield" id="routeField"></div>
       <div class="routeside">
-        <p id="routeStatus" class="routestatus" role="status">Paste a route or choose a file.</p>
-        <div class="routeturn"><button type="button" class="btn" id="routeTurn">Turn 90°</button><button type="button" class="btn" id="routeMirror" aria-pressed="false">Mirror</button></div>
-        <p class="hint">If it lands in the wrong spot, turn or mirror it until it matches the field. This device remembers how.</p>
+        <p id="routeStatus" class="routestatus" role="status"></p>
+        <div class="routeturn" id="routeTurnRow"><button type="button" class="btn" id="routeTurn">Turn 90°</button><button type="button" class="btn" id="routeMirror" aria-pressed="false">Mirror</button></div>
+        <p class="hint" id="routeTurnHint"></p>
+        <div class="routename" id="routeNameRow"><label class="fld">Route name<input id="routeName" maxlength="40" autocomplete="off" placeholder="Blue far side, 3 samples"></label><button type="button" class="btn" id="routeSave">Save to list</button></div>
+        <button type="button" class="linkbtn routedel" id="routeDel">Delete from the list</button>
       </div>
     </div>
     <div class="dlgfoot"><button type="button" class="btn" id="routeNo">Cancel</button><button type="button" class="btn primary" id="routeAdd" disabled>Add to Auto</button></div>
@@ -2331,6 +2348,10 @@ input, textarea { caret-color: var(--accent); }
         for (const k of Object.keys(DEFAULTS.weights)) { const v = Number(settings.weights[k]); settings.weights[k] = Number.isFinite(v) ? Math.max(0, Math.min(k === "scout" ? 1 : 2, v)) : DEFAULTS.weights[k]; }
         if (!snap.metadata.fromCache) gotS = true;
         ready();
+      }, () => {});
+      db.collection("routes").onSnapshot(snap => {
+        routes = new Map(snap.docs.map(d => [d.id, cleanRoute(d.data())]).filter(([, x]) => x));
+        if ($("routeDlg").open) renderRoute();
       }, () => {});
       db.collection("requests").onSnapshot(snap => {
         requests = new Map(snap.docs.map(d => [d.id, d.data()]));
@@ -5508,7 +5529,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
           <div class="subrow">
             <div class="inkrow">${INKS.map(([c, l]) => `<button type="button" class="swatch" data-ink="${c}" style="--sw:${c}" aria-label="${l}" aria-pressed="${strat.ink === c}"></button>`).join("")}
               <label class="check arrowchk"><input type="checkbox" id="arrowChk" ${strat.arrow ? "checked" : ""}> Arrow</label><button type="button" class="btn" id="planClear">Clear</button></div>
-            <div class="stepbtns"><button type="button" class="btn" id="planReset" title="Put this step's robots back where they start">Reset robots</button><button type="button" class="btn" id="planRoute" title="Bring in a route from Pedro Pathing">Pedro route</button><span class="hint movehint">Robots start each step where the last one ended.</span></div>
+            <div class="stepbtns"><button type="button" class="btn" id="planReset" title="Put this step's robots back where they start">Reset robots</button><button type="button" class="btn" id="planRoute" title="Put a saved Pedro Pathing route on this plan">Pedro routes</button><span class="hint movehint">Robots start each step where the last one ended.</span></div>
             <p class="erasehint">Tap a line, or swipe across several, to erase them.</p>
           </div>
         </div>
@@ -5646,64 +5667,127 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
   // Pedro inches to field units (0-1000, y down), turned and mirrored the way this device was set up
   let routeOrient = { rot: 0, mir: false };
   try { const o = JSON.parse(localStorage.getItem("ss51-pedro") || "null"); if (o && [0, 1, 2, 3].includes(o.rot)) routeOrient = { rot: o.rot, mir: !!o.mir }; } catch {}
-  function pedroToField(q) {
+  function pedroToField(q, o = routeOrient) {
     let u = q.x / PEDRO_FIELD, v = 1 - q.y / PEDRO_FIELD;
-    if (routeOrient.mir) u = 1 - u;
-    for (let r = 0; r < routeOrient.rot; r++) [u, v] = [1 - v, u];   // a quarter turn clockwise
+    if (o.mir) u = 1 - u;
+    for (let r = 0; r < o.rot; r++) [u, v] = [1 - v, u];   // a quarter turn clockwise
     const c = (n) => Math.max(0, Math.min(1000, Math.round(n * 1000)));
     return { x: c(u), y: c(v) };
   }
-  function routeLines(route) {   // each path as field points; curves are sampled finely enough to look smooth
+  function routeLines(route, o = routeOrient) {   // each path as field points; curves are sampled finely enough to look smooth
     const bez = (pts, t) => { let q = pts; while (q.length > 1) q = q.slice(1).map((b, i) => ({ x: q[i].x + (b.x - q[i].x) * t, y: q[i].y + (b.y - q[i].y) * t })); return q[0]; };
     return route.paths.map(r => {
       const raw = r.kind === "through" || r.pts.length === 2 ? r.pts : Array.from({ length: 33 }, (_, i) => bez(r.pts, i / 32));
-      const out = []; for (const q of raw.map(pedroToField)) { const l = out[out.length - 1]; if (!l || l.x !== q.x || l.y !== q.y) out.push(q); }
+      const out = []; for (const q of raw.map(x => pedroToField(x, o))) { const l = out[out.length - 1]; if (!l || l.x !== q.x || l.y !== q.y) out.push(q); }
       return out.slice(0, 600);
     }).filter(l => l.length > 1);
   }
-  const pedro = { parsed: null };
+  // saved routes are the team's, for every competition: leads save, rename, turn and delete them; strategists put them on plans
+  function cleanRoute(d) {
+    if (!isRec(d) || d.gone === true) return null;
+    const num = (v) => typeof v === "number" && Number.isFinite(v) && v >= -50 && v <= 200, pt = (q) => Array.isArray(q) && num(q[0]) && num(q[1]) ? { x: q[0], y: q[1] } : null;
+    const start = isRec(d.start) && num(d.start.x) && num(d.start.y) ? { x: d.start.x, y: d.start.y } : null;
+    const paths = Array.isArray(d.paths) ? d.paths.slice(0, 40).map(x => isRec(x) && Array.isArray(x.p) ? { kind: x.k === "t" ? "through" : "curve", pts: x.p.slice(0, 12).map(pt) } : null).filter(x => x && x.pts.length > 1 && x.pts.every(Boolean)) : [];
+    if (!start || !paths.length) return null;
+    return { name: txt(d.name, 40) || "Route", start, paths, rot: [0, 1, 2, 3].includes(d.rot) ? d.rot : 0, mir: d.mir === true, by: typeof d.by === "string" ? d.by : "", at: Number(d.at) || 0 };
+  }
+  let routes = new Map();
+  const pedro = { parsed: null, view: "saved", pick: null, nameFor: null };
+  const r1 = (v) => Math.round(v * 10) / 10;
+  function routeDoc(r) { return { start: { x: r1(r.start.x), y: r1(r.start.y) }, paths: r.paths.slice(0, 40).map(x => ({ k: x.kind === "through" ? "t" : "c", p: x.pts.slice(0, 12).map(q => [r1(q.x), r1(q.y)]) })) }; }
+  function saveRoute(id, patch) {
+    const meta = { by: uid, at: Date.now() }, prev = routes.get(id);
+    const next = cleanRoute({ ...(prev ? { ...routeDoc(prev), name: prev.name, rot: prev.rot, mir: prev.mir } : {}), ...patch, ...meta });
+    if (next) routes.set(id, next); else routes.delete(id);
+    if ($("routeDlg").open) renderRoute();
+    return queue("r" + id, () => db.doc(`routes/${id}`).update({ ...patch, ...meta })).catch(onWriteError);
+  }
+  function routeView() { return canManage() ? pedro.view : "saved"; }
+  function routePicked() { return routeView() === "saved" ? routes.get(pedro.pick) || null : null; }
   function renderRoute() {
-    const r = pedro.parsed, lines = r ? routeLines(r) : [], ink = strat.ink, s0 = r ? pedroToField(r.start) : null, side = (planBots(strat.id).find(b => b.us) || {}).side || "red";
+    const lead = canManage(), view = routeView(), list = [...routes.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name));
+    if (view === "saved" && !routes.has(pedro.pick)) pedro.pick = list.length ? list[0][0] : null;
+    const sel = routePicked(), r = view === "saved" ? sel : pedro.parsed, o = sel ? { rot: sel.rot, mir: sel.mir } : routeOrient;
+    const lines = r ? routeLines(r, o) : [], ink = strat.ink, s0 = r ? pedroToField(r.start, o) : null, side = (planBots(strat.id).find(b => b.us) || {}).side || "red";
+    $("routeTabs").hidden = !lead;
+    $("routeTabs").querySelectorAll("[data-rview]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rview === view)));
+    $("routeSub").textContent = view === "new" ? "Paste the path code from your OpMode, or choose the file the Pedro Pathing Visualizer saved." : "Routes the team saved. Pick one to put on this plan.";
+    $("routeNew").hidden = view !== "new"; $("routeList").hidden = view !== "saved" || !list.length;
+    $("routeList").innerHTML = list.map(([id, x]) => `<button type="button" class="routeitem" data-rpick="${esc(id)}" aria-pressed="${id === pedro.pick}"><b>${esc(x.name)}</b><small>${x.paths.length} path${x.paths.length === 1 ? "" : "s"}${x.at ? ` · saved ${esc(ago(x.at))}` : ""}${x.by ? ` by ${who(x.by, x.by === uid ? "you" : null)}` : ""}</small></button>`).join("");
     $("routeField").innerHTML = `<svg class="fieldsvg routesvg" viewBox="0 0 1000 1000" role="img" aria-label="Where the route lands on the field">
       <defs><marker id="rarr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${ink}"/></marker></defs>
       <rect class="fbg" x="0" y="0" width="1000" height="1000"/>${FIELD_IMG ? `<image href="${esc(FIELD_IMG)}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice"/>` : ""}
       ${lines.map(l => `<polyline points="${l.map(q => q.x + "," + q.y).join(" ")}" fill="none" stroke="${ink}" stroke-width="${INK_W}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rarr)"/>`).join("")}
       ${s0 ? `<g class="bot us ${side}" transform="translate(${s0.x} ${s0.y})"><rect x="-58" y="-58" width="116" height="116" rx="18"/><text y="14">${esc(settings.us)}</text></g>` : ""}</svg>`;
-    const typed = $("routeText").value.trim();
-    $("routeStatus").textContent = r ? `Found ${lines.length} path${lines.length === 1 ? "" : "s"}. Our robot starts at (${Math.round(r.start.x)}, ${Math.round(r.start.y)}).`
-      : typed ? "No route found. Paste code that uses BezierLine, BezierCurve or Paths.line / curve, or a file the Pedro Visualizer saved." : "Paste a route or choose a file.";
-    $("routeStatus").classList.toggle("bad", !r && !!typed);
-    $("routeAdd").disabled = !lines.length;
+    const typed = $("routeText").value.trim(), found = (n) => `${n} path${n === 1 ? "" : "s"}. Our robot starts at (${Math.round(r.start.x)}, ${Math.round(r.start.y)}).`;
+    $("routeStatus").textContent = view === "saved"
+      ? (sel ? found(lines.length) : lead ? "No saved routes yet. Bring one in under New route, then save it here for the team." : "No saved routes yet. A lead can save routes here for the team.")
+      : r ? "Found " + found(lines.length) : typed ? "No route found. Paste code that uses BezierLine, BezierCurve or Paths.line / curve, or a file the Pedro Visualizer saved." : "Paste a route or choose a file.";
+    $("routeStatus").classList.toggle("bad", view === "new" && !r && !!typed);
+    // leads turn, name and save; a saved route keeps its turn for everyone
+    const canTurn = lead && !!r;
+    $("routeTurnRow").hidden = !canTurn; $("routeTurnHint").hidden = !canTurn;
+    $("routeTurnHint").textContent = sel ? "Turn or mirror it until it matches the field. This route keeps that for everyone." : "If it lands in the wrong spot, turn or mirror it until it matches the field. This device remembers how, and a saved route keeps it.";
+    $("routeMirror").setAttribute("aria-pressed", String(o.mir));
+    $("routeNameRow").hidden = !lead || !r;
+    const nameKey = view + ":" + (sel ? pedro.pick : "");
+    if (pedro.nameFor !== nameKey) { pedro.nameFor = nameKey; $("routeName").value = sel ? sel.name : ""; }
+    $("routeSave").textContent = sel ? "Save name" : "Save to list";
+    $("routeSave").disabled = !$("routeName").value.trim() || (sel && $("routeName").value.trim() === sel.name);
+    $("routeDel").hidden = !lead || !sel;
+    $("routeAdd").disabled = !lines.length || !canPlan();
     $("routeAdd").textContent = `Add to ${STEPS.find(([k]) => k === strat.step)[1]}`;
-    $("routeMirror").setAttribute("aria-pressed", String(routeOrient.mir));
   }
   function openRoute() {
     if (!canPlan() || !strat.id) return;
-    pedro.parsed = readRoute($("routeText").value); $("routeFileName").textContent = "";
+    pedro.parsed = readRoute($("routeText").value); $("routeFileName").textContent = ""; pedro.nameFor = null;
+    if (canManage() && !routes.size) pedro.view = "new";
     renderRoute(); $("routeDlg").showModal();
-    if (matchMedia("(hover: hover)").matches) $("routeText").focus(); else $("routeDlg").focus();   // no keyboard popping up on a phone
+    if (matchMedia("(hover: hover)").matches && routeView() === "new") $("routeText").focus(); else $("routeDlg").focus();   // no keyboard popping up on a phone
   }
   function addRoute() {
-    const id = strat.id, step = strat.step, r = pedro.parsed; if (!id || !r || !canPlan()) return;
-    const lines = routeLines(r); if (!lines.length) return;
+    const id = strat.id, step = strat.step, sel = routePicked(), r = sel || (routeView() === "new" ? pedro.parsed : null); if (!id || !r || !canPlan()) return;
+    const o = sel ? { rot: sel.rot, mir: sel.mir } : routeOrient, lines = routeLines(r, o); if (!lines.length) return;
     const now = Date.now(), ink = {}, keys = [];
     lines.forEach((l, i) => { const k = rid() + i; keys.push(k); ink[k] = { c: strat.ink, w: INK_W, a: true, p: l.map(q => q.x + "," + q.y).join(" "), by: uid, at: now + i }; });
     const plan = plans.get(id), us = planBots(id).find(b => b.us), patch = { ink };
     const u = { id, step, multi: keys.map(k => ({ ink: k, prev: null })) };
-    if (us) { const s0 = pedroToField(r.start); u.bot = us.k; u.prev = plan && plan.steps[step].bots[us.k] || null; patch.bots = { [us.k]: s0 }; }
+    if (us) { u.bot = us.k; u.prev = plan && plan.steps[step].bots[us.k] || null; patch.bots = { [us.k]: pedroToField(r.start, o) }; }
     strat.undo.push(u); savePlan(id, { steps: { [step]: patch } });
     $("routeDlg").close(); strat.tool = "move"; renderStrat();
-    toast(`Route added to ${STEPS.find(([k]) => k === step)[1]} · Undo takes it back`);
+    toast(`${sel ? `“${sel.name}”` : "Route"} added to ${STEPS.find(([k]) => k === step)[1]} · Undo takes it back`);
   }
   $("routeText").addEventListener("input", () => { pedro.parsed = readRoute($("routeText").value); renderRoute(); });
+  $("routeName").addEventListener("input", renderRoute);
   $("routeFile").addEventListener("change", async (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     if (f.size > 2_000_000) { $("routeFileName").textContent = "That file is too big to be a route."; return; }
     $("routeText").value = await f.text(); $("routeFileName").textContent = f.name;
+    if (!$("routeName").value.trim()) $("routeName").value = f.name.replace(/\.[^.]+$/, "").slice(0, 40);
     pedro.parsed = readRoute($("routeText").value); renderRoute();
   });
-  $("routeTurn").onclick = () => { routeOrient.rot = (routeOrient.rot + 1) % 4; try { localStorage.setItem("ss51-pedro", JSON.stringify(routeOrient)); } catch {} renderRoute(); };
-  $("routeMirror").onclick = () => { routeOrient.mir = !routeOrient.mir; try { localStorage.setItem("ss51-pedro", JSON.stringify(routeOrient)); } catch {} renderRoute(); };
+  $("routeTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-rview]"); if (!b) return; pedro.view = b.dataset.rview; renderRoute(); });
+  $("routeList").addEventListener("click", (e) => { const b = e.target.closest("[data-rpick]"); if (!b) return; pedro.pick = b.dataset.rpick; renderRoute(); });
+  const turnRoute = (change) => {
+    const sel = routePicked();
+    if (sel) { if (!canManage()) return; const o = change({ rot: sel.rot, mir: sel.mir }); saveRoute(pedro.pick, { rot: o.rot, mir: o.mir }); return; }
+    routeOrient = change({ ...routeOrient }); try { localStorage.setItem("ss51-pedro", JSON.stringify(routeOrient)); } catch {} renderRoute();
+  };
+  $("routeTurn").onclick = () => turnRoute(o => ({ ...o, rot: (o.rot + 1) % 4 }));
+  $("routeMirror").onclick = () => turnRoute(o => ({ ...o, mir: !o.mir }));
+  $("routeSave").onclick = () => {
+    const name = $("routeName").value.trim().slice(0, 40); if (!name || !canManage()) return;
+    const sel = routePicked();
+    if (sel) { saveRoute(pedro.pick, { name }); toast(`Renamed to “${name}”`); return; }
+    if (!pedro.parsed) return;
+    const id = rid(); saveRoute(id, { name, ...routeDoc(pedro.parsed), rot: routeOrient.rot, mir: routeOrient.mir });
+    pedro.view = "saved"; pedro.pick = id; pedro.nameFor = null; renderRoute(); toast(`Saved “${name}” for the team`);
+  };
+  $("routeDel").onclick = async () => {
+    const sel = routePicked(); if (!sel || !canManage()) return;
+    if (!(await confirmBox("Delete this route?", `“${sel.name}” comes off the team's list. Plans it was already put on keep their lines.`, "Delete"))) return;
+    const id = pedro.pick; saveRoute(id, { gone: true }); routes.delete(id); pedro.pick = null; renderRoute();
+  };
   $("routeAdd").onclick = addRoute;
   $("routeNo").onclick = $("routeX").onclick = () => $("routeDlg").close();
   // follow one finger (or the mouse) until it lifts; a second finger meanwhile is ignored
