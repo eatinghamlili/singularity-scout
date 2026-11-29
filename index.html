@@ -181,7 +181,9 @@ a { color: var(--accent-ink); }
 .cntval { text-align: center; font-size: 22px; }
 .cntflags { display: flex; flex-wrap: wrap; gap: 6px; }
 .cntflag { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; color: var(--ink); }
-.cntflag[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: #062a13; }
+.cntflag[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: #fff; }
+:root[data-theme="dark"] .cntflag[aria-pressed="true"] { color: #062a13; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cntflag[aria-pressed="true"] { color: #062a13; } }
 .ctxtag { font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
 .ctxtag.qual { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .ctxtag.state { border: 0; color: #fff; }
@@ -318,7 +320,7 @@ a { color: var(--accent-ink); }
 .hexlegend .lg { display: inline-block; width: 16px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
 .lg.team { border-color: var(--accent); } .lg.us { border-color: var(--glow); border-top-style: dashed; } .lg.avg { border-color: var(--muted); border-top-style: dotted; }
 .viewtop .hexwrap { justify-self: center; }
-.hexdetail summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.hexdetail summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent-ink); min-height: 44px; display: flex; align-items: center; }
 .hbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; margin: 8px 0; }
 .hb { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13.5px; }
 .hb b { font-weight: 600; } .hb small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
@@ -376,7 +378,7 @@ a { color: var(--accent-ink); }
 :root[data-theme="dark"] :is(.pwin.r, .mpred .r) { color: #f87171; } :root[data-theme="dark"] :is(.pwin.b, .mpred .b) { color: #93c5fd; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.pwin.r, .mpred .r) { color: #f87171; } :root:not([data-theme="light"]) :is(.pwin.b, .mpred .b) { color: #93c5fd; } }
 .pok, .pbad { font-weight: 700; font-size: 12px; white-space: nowrap; padding: 1px 8px; border-radius: 999px; }
-.pok { color: #15803d; background: color-mix(in srgb, #16a34a 14%, transparent); } .pbad { color: #b91c1c; background: color-mix(in srgb, #dc2626 12%, transparent); }
+.pok { color: #166534; background: color-mix(in srgb, #16a34a 14%, transparent); } .pbad { color: #b91c1c; background: color-mix(in srgb, #dc2626 12%, transparent); }
 :root[data-theme="dark"] .pok, :root[data-theme="dark"] .mrole.partner { color: #86efac; } :root[data-theme="dark"] .pbad, :root[data-theme="dark"] .mrole.opponent { color: #fca5a5; }
 :root[data-theme="dark"] .bline .r { color: #f87171; } :root[data-theme="dark"] .bline .b { color: #93c5fd; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.pok, .mrole.partner) { color: #86efac; } :root:not([data-theme="light"]) :is(.pbad, .mrole.opponent) { color: #fca5a5; }
@@ -521,8 +523,30 @@ a { color: var(--accent-ink); }
 .subrow { height: 46px; display: flex; align-items: center; overflow-x: clip; overflow-y: visible; padding: 0 4px; }   /* the same height for every tool, so the field never jumps */
 .subrow > * { display: none; }
 .planboard[data-tool="draw"] .inkrow, .planboard[data-tool="move"] .stepbtns, .planboard[data-tool="erase"] .erasehint { display: flex; }
-.inkrow #planClear { min-height: 40px; margin-left: auto; padding-inline: 12px; }
-.movehint { margin: 0; font-size: 13px; align-self: center; }
+.planboard.viewer .subrow { display: none; }
+.planmore { position: relative; flex: none; }
+#planMoreBtn { min-height: 44px; min-width: 72px; font-weight: 700; }
+#planMoreBtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.planmenu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 6; width: min(280px, calc(100vw - 32px)); display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 28px -12px rgb(10 4 25 / .45); }
+.menuitem { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 48px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: 15px; text-align: left; cursor: pointer; }
+.menuitem small { font-weight: 400; font-size: 13px; color: var(--muted); }
+@media (hover: hover) { .menuitem:hover { background: var(--sunk); } }
+.menuitem:focus-visible { outline: 2px solid var(--glow); outline-offset: -2px; }
+.menuitem:disabled { opacity: .5; cursor: default; }
+.menucheck { flex-direction: row; align-items: center; gap: 10px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; margin-top: 4px; }
+.menucheck input { width: 20px; height: 20px; accent-color: var(--accent); }
+.movehint { margin: 0; font-size: 13px; align-self: center; text-wrap: balance; }
+.linkbtn.morenotes, .linkbtn.qrefresh { min-height: 44px; }
+.qualnote { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.pickwarn { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); color: var(--ink); font-size: 14px; font-weight: 600; }
+.grouprow td { padding: 0 !important; border-top: 1px solid var(--line); }
+.groupbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 52px; padding: 10px 12px; border: 0; background: var(--sunk); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.groupbtn b { font-size: 14px; } .groupbtn small { font-size: 13px; color: var(--muted); }
+.groupbtn:focus-visible { outline: 2px solid var(--glow); outline-offset: -2px; }
+.routeedit { align-self: flex-start; min-height: 44px; }
+.weightsnow:not(:empty) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.weightsnow .hint { margin: 0; }
+.wnhead { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 #routeDlg { width: min(760px, calc(100vw - 32px)); }
 .routedlg textarea { font-family: var(--f-mono); font-size: 14px; min-height: 96px; }
 .routefile { display: flex; align-items: center; gap: 10px; position: relative; }
@@ -553,7 +577,6 @@ a { color: var(--accent-ink); }
   #routeDlg { width: 100%; }
   .routeprev { grid-template-columns: 1fr; }
   .routefield { width: min(100%, 300px); margin-inline: auto; }
-  .stepbtns .movehint { display: none; }
 }
 .viewnote { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); font-size: 14px; }
 .planboard.viewer .toolrow, .planboard.viewer .subrow { display: none; }
@@ -597,13 +620,12 @@ a { color: var(--accent-ink); }
   #matchDlg:has(#stratBody) .dlg, #planDlg .dlg { padding: 8px 12px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
   .planboard { gap: 8px; }
   .stepseg button, .toolseg button, .undobtn, .playbtn { min-height: 42px; }
-  #planReset, .inkrow #planClear { min-height: 44px; }
-  /* one line on top ("Q1 · We lost 48–53"), so the field gets the room */
-  #matchDlg:has(#stratBody) .dlghead { align-items: center; padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: 6px; }
-  #matchDlg:has(#stratBody) .dlghead > div:first-child { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-  #matchDlg:has(#stratBody) .dlghead h2 { padding-top: 0; }
-  #matchDlg:has(#stratBody) .dlghead small { margin-top: 0; }
-  #matchDlg:has(#stratBody) .mwhen { display: none; }
+  /* one line on top of every match page ("Q1 · We lost 48–53", or "Q5 · Sat 12:38 PM"), so the page tabs never move */
+  #matchDlg .dlghead { align-items: center; padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: 6px; }
+  #matchDlg .dlghead > div:first-child { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  #matchDlg .dlghead h2 { padding-top: 0; }
+  #matchDlg .dlghead small { margin-top: 0; flex-wrap: nowrap; overflow: hidden; }
+  #matchDlg .mwhen.mwas, #matchDlg .mwhen ~ .mnotyet { display: none; }
   .stepbtns .btn { font-size: 14px; padding-inline: 9px; }
 }
 .practicecard .btn { align-self: flex-start; }
@@ -1044,6 +1066,19 @@ tr.us { background: var(--sunk); }
 .slider input { width: 100%; accent-color: var(--accent); }
 .slider .num { text-align: right; font-size: 12px; }
 .howto { font-size: 13px; color: var(--muted); }
+.fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; min-height: 44px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; color: var(--ink); }
+.fold > summary small { grid-column: 1; font-size: 13px; color: var(--muted); font-weight: 400; }
+.fold > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s ease-out; }
+.fold[open] > summary::after { transform: rotate(-135deg); }
+.fold[open] > summary { margin-bottom: 8px; }
+.fold > summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; border-radius: 6px; }
+.railtools { padding: 0 4px; }
+@media (min-width: 561px) { .railtools [data-print] { display: none; } }
+.ccwhy summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent-ink); min-height: 44px; display: flex; align-items: center; }
+.ccwhy .sub { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .fold > summary::after { transition: none; } }
 .howto ol { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .railrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
@@ -1301,7 +1336,7 @@ body { background: radial-gradient(1100px 420px at 50% -120px, color-mix(in srgb
   label.hfield:has(#allianceSize) { order: 4; flex-direction: row; align-items: center; gap: 8px; }
   #storePill { order: 5; }
   #storePill.live { display: none; }   /* all good: say nothing; offline and errors still show */
-  #exportBtn { display: none; }
+  #exportMenu { display: none; }
   #rosterBtn { order: 6; }
   #themeBtn { order: 3; min-height: 40px; }
   .btn-band { min-height: 40px; }
@@ -1573,7 +1608,7 @@ input, textarea { caret-color: var(--accent); }
 .cvchip.me b { color: var(--accent-ink); } .cvchip.us small { color: var(--accent-ink); font-weight: 600; }
 .cvchip.gap { border: 1.5px dashed #d97706; }
 html:root .cvchip.gap.past { border: 1px solid var(--line); } html:root .cvchip.gap.past small { color: var(--muted); font-weight: 400; }   /* after the match a gap is history, not a to-do */
-.cvchip.gap small { color: #a16207; font-weight: 600; }
+.cvchip.gap small { color: #854d0e; font-weight: 600; }
 .cvchip.done small { color: #15803d; font-weight: 600; } .cvchip.late small { color: #b91c1c; font-weight: 600; }
 :root[data-theme="dark"] .cvchip.gap small, :root[data-theme="dark"] .cvwarn { color: #fbbf24; }
 :root[data-theme="dark"] .cvchip.done small { color: #4ade80; } :root[data-theme="dark"] .cvchip.late small { color: #f87171; }
@@ -1585,7 +1620,12 @@ html:root .cvchip.gap.past { border: 1px solid var(--line); } html:root .cvchip.
 
 /* ---- paper backup of the pick list ---- */
 #printSheet { display: none; }
-@media (max-width: 560px) { #printBtn { display: none; } }   /* phones print from the Team tab */
+@media (max-width: 560px) { #exportMenu { display: none; } }   /* phones print from the Team tab */
+.exportmenu { position: relative; }
+.exportmenu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; }
+.exportmenu > summary::-webkit-details-marker { display: none; }
+.exportmenu[open] > summary { border-color: var(--accent); color: var(--accent-ink); }
+.exportlist { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 260px; display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 28px -12px rgb(10 4 25 / .45); }
 @media print {
   @page { margin: 12mm; }
   html, body { background: #fff !important; color: #000 !important; }
@@ -1849,8 +1889,9 @@ input, textarea { caret-color: var(--accent); }
           <button id="showAll" aria-pressed="true">All</button>
         </div>
         <button type="button" class="btn" id="tierBtn" aria-pressed="false" title="Sort teams into your own Tier 1, 2, 3 or don't pick. Everyone's lists are combined (the Tiers sort).">My tiers</button>
-        <button class="btn" id="exportBtn">Copy CSV</button>
-        <button type="button" class="btn" id="printBtn" data-print title="A paper copy of the pick list, in case the Wi-Fi goes down at selection">Print pick list</button>
+        <details class="exportmenu" id="exportMenu"><summary class="btn">Export</summary>
+          <div class="exportlist"><button class="menuitem" id="exportBtn">Copy CSV<small>Paste into a spreadsheet</small></button>
+          <button type="button" class="menuitem" id="printBtn" data-print title="A paper copy of the pick list, in case the Wi-Fi goes down at selection">Print pick list<small>A paper copy in case the Wi-Fi goes down</small></button></div></details>
         <label class="sortphone" id="sortPhoneBox">Sort <select id="sortPhone" aria-label="Sort the pick list by">
           <option value="fit">Pick score</option><option value="tier">Scouts' tiers</option><option value="scout">Scout rating</option><option value="exp">Expected points</option><option value="rank">Qual rank</option>
           <option value="auto">Auto</option><option value="teleop">TeleOp</option><option value="endgame">Endgame</option><option value="pen">Fewest penalties</option><option value="scouted">Scouted OPR</option></select></label>
@@ -1884,10 +1925,9 @@ input, textarea { caret-color: var(--accent); }
               <button type="button" id="qAll" aria-pressed="false">All</button>
               <button type="button" id="qCover" aria-pressed="false" title="Which robots in each qual have a scout">Coverage</button>
             </div>
-            <button type="button" class="btn" id="qRefresh">Refresh</button>
           </div>
         </div>
-        <p class="hint qualnote" id="qualNote"></p>
+        <p class="hint qualnote"><span id="qualNote"></span> <button type="button" class="linkbtn qrefresh" id="qRefresh">Refresh</button></p>
         <div class="predhead" id="predHead">
           <div class="predtop"><b>Match predictor</b><span class="predacc" id="predAcc"></span>
             <button type="button" class="qhelp" id="predHelpBtn" aria-expanded="false" aria-controls="predHelp" aria-label="How the predictor works">?</button></div>
@@ -1902,8 +1942,7 @@ input, textarea { caret-color: var(--accent); }
       </div>
       <div class="notesview" id="notesWrap" hidden>
         <div class="noteshead"><p class="hint" id="notesNote"></p>
-          <label class="check"><input type="checkbox" id="notesOnly" checked> Only teams with scouting</label>
-          <label class="sortphone notesWhoBox">Show <select id="notesWho" aria-label="Which teams to show"><option value="all">All teams</option><option value="mine">My teams</option><option value="none">No scout yet</option></select></label></div>
+          <label class="sortphone notesWhoBox">Show <select id="notesWho" aria-label="Which teams to show"><option value="all">Teams with scouting</option><option value="every">All teams</option><option value="mine">My teams</option><option value="none">No scout yet</option></select></label></div>
         <div id="myTeamsN"></div>
         <div id="noteHits"></div>
         <div class="notecards" id="noteCards"></div>
@@ -1939,15 +1978,16 @@ input, textarea { caret-color: var(--accent); }
         <button type="button" class="btn" id="practiceBtn">Open the practice field</button></section>
       <section class="panel" id="countCheck"></section>
       <section class="panel" id="needs"></section>
-      <section class="panel">
-        <h2>Weights</h2>
+      <details class="panel fold">
+        <summary><h2>Weights</h2><small>How the pick score is worked out</small></summary>
         <p class="sub">How much each phase counts toward the pick score. Penalties subtract. Scout ratings blend your team's ratings in with the OPR numbers.</p>
         <div id="sliders"></div>
+        <div class="weightsnow" id="weightsNow"></div>
         <p class="hint" id="weightsWho" hidden>Leads set the weights, since they change every team's pick score for everyone.</p>
         <p class="hint rankshare"><b>Qualification rank: 25%</b> of each team's pick score, once matches have been played. The other 75% is the phase weights and scout blend above.</p>
-      </section>
-      <section class="panel howto">
-        <h2>How to use it</h2>
+      </details>
+      <details class="panel fold howto">
+        <summary><h2>How to use it</h2><small>Step by step, from loading a competition to selection</small></summary>
         <ol>
           <li>Pick the competition from <b>All competitions</b>. Its teams, OPR and match schedule load by themselves.</li>
           <li><b>Leads:</b> on Quals, switch the match list to <b>Coverage</b>, tick who's scouting today and tap <b>Assign</b>. Every qual's robots get handed out at random and evenly. Run it again if people come or go; played quals keep their record.</li>
@@ -1957,8 +1997,8 @@ input, textarea { caret-color: var(--accent); }
           <li><b>Before selection:</b> everyone taps <b>My tiers</b> on the pick list and sorts teams into Tier 1, 2, 3 or Skip. Sort by <b>Tiers</b> to see the whole team's combined list.</li>
           <li>During selection, tap <b>Taken</b> as captains pick, and <b>Pick</b> on your invite.</li>
         </ol>
-        <div class="railrow"><button type="button" class="btn" data-print>Print pick list</button><button class="btn" id="resetDraft">Reset draft</button><button type="button" class="btn" data-phone hidden>Add to your phone</button></div>
-      </section>
+      </details>
+      <div class="railrow railtools"><button type="button" class="btn" data-print>Print pick list</button><button class="btn" id="resetDraft">Reset draft</button><button type="button" class="btn" data-phone hidden>Add to your phone</button></div>
     </aside>
   </div>
   </div>
@@ -2057,10 +2097,11 @@ input, textarea { caret-color: var(--accent); }
         <div class="routeturn" id="routeTurnRow"><button type="button" class="btn" id="routeTurn">Turn 90°</button><button type="button" class="btn" id="routeMirror" aria-pressed="false">Mirror</button></div>
         <p class="hint" id="routeTurnHint"></p>
         <div class="routename" id="routeNameRow"><label class="fld">Route name<input id="routeName" maxlength="40" autocomplete="off" placeholder="Blue far side, 3 samples"></label><button type="button" class="btn" id="routeSave">Save to list</button></div>
+        <button type="button" class="linkbtn routeedit" id="routeEdit" aria-expanded="false">Edit route</button>
         <button type="button" class="linkbtn routedel" id="routeDel">Delete from the list</button>
       </div>
     </div>
-    <div class="dlgfoot"><button type="button" class="btn" id="routeNo">Cancel</button><button type="button" class="btn primary" id="routeAdd" disabled>Add to Auto</button></div>
+    <div class="dlgfoot sticky"><button type="button" class="btn" id="routeNo">Cancel</button><button type="button" class="btn primary" id="routeAdd" disabled>Add to Auto</button></div>
   </form>
 </dialog>
 
@@ -3049,7 +3090,7 @@ input, textarea { caret-color: var(--accent); }
     const canRun = !!uid && !readOnly;   // who can keep the standings updated from their own device
     let state, text, more = "";
     if (liveOn && liveBusy) { state = "busy"; text = `Checking ${SOURCE.name} for new results…`; }
-    else if (liveOn && !fresh) { state = "on"; text = `Live standings · this device is updating them`; more = `, every ${liveEvery} min${live && live.at ? ` · last change ${ago(live.at)}` : ""}`; }
+    else if (liveOn && !fresh) { state = "on"; text = `Live standings · updating from here`; more = `, every ${liveEvery} min${live && live.at ? ` · last change ${ago(live.at)}` : ""}`; }
     else if (fresh) { state = "on"; text = `Live standings · updated ${ago(live.at)}`; more = `, checking every ${live.every} min${live.changed ? ` · ${live.changed} team${live.changed === 1 ? "" : "s"} changed` : ""}`; }
     else if (live && live.on) {   // only the owner can do anything about it, so only the owner gets the warning
       if (canRun) { state = "stale"; text = `Standings are ${ago(live.at).replace(/ ago$/, "")} old · nothing is updating them.`; more = " Tap Options and turn on updates from this device. Any scout's phone can do it."; }
@@ -3223,7 +3264,7 @@ input, textarea { caret-color: var(--accent); }
     if ($("notesWrap").hidden) return;
     const q = view.q.trim().toLowerCase();
     renderNoteHits(q);
-    const who0 = $("notesWho").value, only = $("notesOnly").checked && who0 === "all";
+    const who0 = $("notesWho").value, only = who0 === "all";
     $("myTeamsN").innerHTML = myStripHtml();
     const pickPos = pickNumbers(c);
     let list = c.all.slice();
@@ -3569,7 +3610,7 @@ input, textarea { caret-color: var(--accent); }
     quals.shownKeys = shown.map(matchKey);   // the match window's previous/next follow this list
     const nextAll = list.find(m => !m.played);
     $("qualNote").textContent = list.length
-      ? `${list.filter(m => m.played).length} of ${list.length} played${quals.at ? ` · updated ${ago(quals.at)}` : ""} · from ${SOURCE.matchesFrom === "FIRST" ? "FIRST (official)" : SOURCE.name}. Tap a match for its notes, or a team number for its scouting.`
+      ? `${list.filter(m => m.played).length} of ${list.length} played${quals.at && !events.get(current)?.live?.on ? ` · updated ${ago(quals.at)}` : ""} · from ${SOURCE.matchesFrom === "FIRST" ? "FIRST (official)" : SOURCE.name}. Tap a match for its notes, or a team number for its scouting.`
       : `${SOURCE.name} hasn't posted a match schedule for this competition yet.`;
     if (!shown.length) { $("matchList").innerHTML = list.length ? dinoEmpty("No matches match", "Try a different team number.", "sm", "lying") : dinoEmpty("No matches yet", "The schedule usually appears the morning of the event.", "", "sleep"); return; }
     const chip = (t) => `<button type="button" class="mteam ${t.n === us ? "me" : ""} ${picks.has(t.n) ? "pick" : ""}" data-team="${t.n}" title="${esc((teams.get(t.n) || {}).name || "")}">${t.n}${t.sur ? "*" : ""}${t.noShow ? `<small>no show</small>` : ""}${t.dq ? `<small>DQ</small>` : ""}</button>`;
@@ -3680,7 +3721,7 @@ input, textarea { caret-color: var(--accent); }
     return `<div class="brief">
       ${ours ? `<p class="bline"><span class="ourmatch">★ Our match</span> We're <b class="${usRed ? "r" : "b"}">${usRed ? "Red" : "Blue"}</b>${mine.length > 1 ? ` with ${mine.filter(n => n !== us).map(n => `<b>${esc(n)}</b>`).join(" and ")}` : ""}${m.played && resultOf(m) ? ` · <b>${esc(resultOf(m).text.replace(/^We/, "we"))}</b>${win != null ? ` (we were given ${win}%)` : ""}` : win != null ? ` · <b>${win}%</b> to win, about ${Math.round(usRed ? pr.red : pr.blue)} to ${Math.round(usRed ? pr.blue : pr.red)}${playedHere() < EARLY_QUALS ? ` <small class="hint">(early guess: ${playedHere()} qual${playedHere() === 1 ? "" : "s"} played here)</small>` : ""}` : ""}.</p>`
         : `<p class="bline"><b class="r">Red</b> ${mine.map(n => `<b>${esc(n)}</b>`).join(" and ")} vs <b class="b">Blue</b> ${theirs.map(n => `<b>${esc(n)}</b>`).join(" and ")}${m.played && resultOf(m) ? ` · <b>${esc(resultOf(m).text)}</b>` : pr ? ` · <b>${pr.pRed >= 0.5 ? "Red" : "Blue"} ${Math.round((pr.pRed >= 0.5 ? pr.pRed : 1 - pr.pRed) * 100)}%</b> to win, about ${Math.round(pr.red)} to ${Math.round(pr.blue)}` : ""}.<br><small class="hint">Team ${esc(us)} isn't in this match.</small></p>`}
-      ${ours ? `<p class="bplan"><button type="button" class="btn" data-planmatch="${esc(matchKey(m))}">Plan this match on the field</button></p>` : ""}
+
       <h3 class="mside">What scouts saw in ${esc(label)}</h3>
       ${tips.length ? `<ul class="btips">${tips.map(x => `<li>${x}</li>`).join("")}</ul>`
         : `<p class="hint">${m.played ? `Nobody wrote up ${esc(label)}.` : `No notes for ${esc(label)} yet. They show up here as scouts write up this qual.`}</p>`}
@@ -3714,11 +3755,11 @@ input, textarea { caret-color: var(--accent); }
         <button type="button" class="btn" data-mnav="${esc(prevK || "")}" ${prevK ? "" : "disabled"} aria-label="${prevK ? "Previous match: " + esc(shortOf(prevK)) : "No earlier match"}">‹ ${prevK ? esc(shortOf(prevK)) : ""}</button>
         <button type="button" class="btn" data-mnav="${esc(nextK || "")}" ${nextK ? "" : "disabled"} aria-label="${nextK ? "Next match: " + esc(shortOf(nextK)) : "No later match"}">${nextK ? esc(shortOf(nextK)) : ""} ›</button></div>` : "";
     $("matchForm").innerHTML = `
-      <div class="dlghead"><div><h2>${esc(m ? (m.level === "Quals" ? "Q" : "") + m.id : matchLabelOf(key))}</h2><small class="mhmeta">${m && m.time ? `<span class="mwhen">${esc(new Date(m.time).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }))}</span>` : ""}${m ? (m.played ? (resultOf(m) ? `<b class="mres ${resultOf(m).cls}">${esc(resultOf(m).text)}</b>` : "<span>Played</span>") : "<span>Not played yet</span>") : ""}${ours && matchPage !== "brief" && matchPage !== "plan" ? `<span class="ourmatch">★ Our match</span>` : ""}</small></div>
+      <div class="dlghead"><div><h2>${esc(m ? (m.level === "Quals" ? "Q" : "") + m.id : matchLabelOf(key))}</h2><small class="mhmeta">${m && m.time ? `<span class="mwhen ${m.played ? "mwas" : ""}">${esc(new Date(m.time).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }))}</span>` : ""}${m ? (m.played ? (resultOf(m) ? `<b class="mres ${resultOf(m).cls}">${esc(resultOf(m).text)}</b>` : "<span>Played</span>") : `<span class="mnotyet">Not played yet</span>`) : ""}</small></div>
         ${nav}<button type="button" class="x" data-mclose aria-label="Close">×</button></div>
+      <div class="pviewsw mpages ${m ? (ours ? "four" : "three") : ""}" role="group" aria-label="Match window page">${m ? `<button type="button" data-mpage="brief" aria-pressed="${matchPage === "brief"}">Briefing</button>` : ""}<button type="button" data-mpage="scout" aria-pressed="${matchPage === "scout"}">Robots</button><button type="button" data-mpage="notes" aria-pressed="${matchPage === "notes"}">Notes${notes.length ? ` · ${notes.length}` : ""}</button>${m && ours ? `<button type="button" data-mpage="plan" aria-pressed="${matchPage === "plan"}">Plan${plans.has(key) ? " ✎" : ""}</button>` : ""}</div>
       ${m ? `<div class="malli">${side(m.red, "red")}${side(m.blue, "blue")}</div>` : ""}
       ${m && lastPred && lastPred.out.get(key) ? predStrip(lastPred.out.get(key), m.played && m.redScore != null && m.redScore !== m.blueScore ? !!lastPred.out.get(key).right : null, !!(m.played && m.redScore != null), m) : ""}
-      <div class="pviewsw mpages ${m ? (ours ? "four" : "three") : ""}" role="group" aria-label="Match window page">${m ? `<button type="button" data-mpage="brief" aria-pressed="${matchPage === "brief"}">Briefing</button>` : ""}<button type="button" data-mpage="scout" aria-pressed="${matchPage === "scout"}">Robots</button><button type="button" data-mpage="notes" aria-pressed="${matchPage === "notes"}">Notes${notes.length ? ` · ${notes.length}` : ""}</button>${m && ours ? `<button type="button" data-mpage="plan" aria-pressed="${matchPage === "plan"}">Plan${plans.has(key) ? " ✎" : ""}</button>` : ""}</div>
       ${matchPage === "plan" && m ? `<div id="stratBody" data-own></div><div class="dlgfoot sticky"><button type="button" class="btn" data-mclose>Close</button></div>` : matchPage === "brief" && m ? briefingHtml(m) : matchPage === "scout" ? (m ? `<div class="mscout">
           <h3 class="mside red">Red alliance</h3>${m.red.map(x => matchScoutCard(x.n, "red", m)).join("")}
           <h3 class="mside blue">Blue alliance</h3>${m.blue.map(x => matchScoutCard(x.n, "blue", m)).join("")}
@@ -3828,12 +3869,12 @@ input, textarea { caret-color: var(--accent); }
       if (gaps.length) why += ` Covers your weaker ${gaps.join(" and ")}.`;
       if (!c.us) why = `Team ${settings.us} isn't in this competition's list, so the pick score uses raw points only.`;
       if (s.pen > 8) why += ` Watch penalties: ${fmt(s.pen)} pts a match.`;
-      const sc = scoutAgg(cand); if (sc.overall != null) why += ` Scouts rate them ${sc.overall.toFixed(1)}/10.`;
+      const sc = scoutAgg(cand), low = sc.overall != null && sc.overall < 4; if (sc.overall != null && !low) why += ` Scouts rate them ${sc.overall.toFixed(1)}/10.`;
       left = `<div><div class="eyebrow">${label}</div><div class="bigteam">${esc(cand.number)}</div><div class="bigname">${esc(cand.name || "")}</div>
-        <div class="why">${esc(why)}</div>
-        <div class="nextActions"><button type="button" class="btn primary" data-pick="${cand.number}" ${readOnly ? "disabled" : ""}>Pick ${esc(cand.number)}</button>
+        <div class="why">${esc(why)}</div>${low ? `<p class="pickwarn">Scouts rate them only ${sc.overall.toFixed(1)}/10. Read the scouting notes before you pick.</p>` : ""}
+        <div class="nextActions"><button type="button" class="btn ${low ? "" : "primary"}" data-pick="${cand.number}" ${readOnly ? "disabled" : ""}>Pick ${esc(cand.number)}</button>
         <button type="button" class="btn" data-taken="${cand.number}" ${readOnly ? "disabled" : ""}>Already taken</button>
-        <button type="button" class="btn" data-team="${cand.number}">Scouting notes</button></div>
+        <button type="button" class="btn ${low ? "primary" : ""}" data-team="${cand.number}">Scouting notes</button></div>
         ${avail.length > 1 ? `<div class="backups">Next up ${chipList(avail.slice(1, 4), c)}</div>` : ""}</div>`;
     } else if (slots === 0 && partners.length) {
       left = `<div><div class="eyebrow">Alliance locked in</div><div class="bigteam">${[c.us?.number, ...partners.map(p => p.number)].filter(Boolean).join(" + ")}</div>
@@ -3868,7 +3909,8 @@ input, textarea { caret-color: var(--accent); }
         ${gaps.length ? `<div class="weak"><b>Weak spots</b>${gaps.map(g => `<span class="tag weakspot">${SKILL_LABEL[g.k]} −${g.gap.toFixed(1)}</span>`).join("")}</div>
           <div class="fills"><b>Best at covering them</b>${fits.length ? fits.map(x => `<button type="button" class="fillbtn" data-team="${x.t.number}"><span class="fnum">${x.t.number}</span><span class="fname">${esc(x.t.name || "")}</span><span class="fvals">${gaps.map(g => `${SKILL_LABEL[g.k]} ${x.v[g.k] == null ? "–" : x.v[g.k].toFixed(1)}`).join(" · ")}</span></button>`).join("") : `<p class="hint">No available team covers them yet.</p>`}</div>`
           : `<p class="hint">No weak spots: we're at or above the field average on every corner.</p>`}
-        <details class="hexdetail"><summary>Phase weights used in the pick score</summary>${PHASES.map(([k, l]) => `<div class="need"><div class="row1"><b>${l}</b><span class="mult ${c.need[k] > 1.15 ? "hot" : ""}">×${c.need[k].toFixed(2)}</span></div><small class="num">${fmt(s[k])} vs ${fmt(c.avg[k])} field average</small></div>`).join("")}</details>`;
+`;
+      if ($("weightsNow")) $("weightsNow").innerHTML = `<b class="wnhead">Extra weight right now</b><p class="hint">Phases where we're below the field average count more in the pick score.</p>${PHASES.map(([k, l]) => `<div class="need"><div class="row1"><b>${l}</b><span class="mult ${c.need[k] > 1.15 ? "hot" : ""}">×${c.need[k].toFixed(2)}</span></div><small class="num">${fmt(s[k])} vs ${fmt(c.avg[k])} field average</small></div>`).join("")}`;
       return;
     }
     if (!c.us) { el.innerHTML = `<h2>What we need</h2><p class="sub">${c.all.length ? `Team ${esc(settings.us)} isn't in this competition, so every phase counts the same.` : "Load a competition to compare your robot with the field."} Phases where you're below the field average get extra weight in Fit.</p>`; return; }
@@ -3881,6 +3923,7 @@ input, textarea { caret-color: var(--accent); }
         <small class="num">${fmt(s[k])} vs ${fmt(c.avg[k])}</small></div>`).join("");
   }
 
+  let offOpen = false;   // the off-the-list group starts folded
   function renderRows(c) {
     const q = view.q.trim().toLowerCase();
     let list = view.filter === "available" ? c.ranked.filter(t => t.status !== "taken") : c.ranked.slice();
@@ -3901,7 +3944,10 @@ input, textarea { caret-color: var(--accent); }
     const dis = readOnly ? "disabled" : "";
     // when most teams haven't played 3 matches here yet, say "season OPR" once instead of on every row
     const seasonMost = list.filter(t => stats(t).src === "season").length > list.length / 2;
-    $("rows").innerHTML = (seasonMost ? `<tr class="listnote"><td colspan="11">Season-best OPR until a team has played 3 matches here.</td></tr>` : "") + list.map(t => {
+    // do-not-pick and can't-move teams fold into one group at the bottom, so the biggest numbers on screen are teams you can pick
+    const isOff = (t) => !q && t !== c.us && t.status !== "taken" && t.status !== "partner" && flagged(t);
+    const off = list.filter(isOff); list = list.filter(t => !isOff(t));
+    const rowHtml = (t) => {
       const isUs = t === c.us, s = stats(t), sc = scoutAgg(t);
       const cls = isUs ? "us" : t.status === "taken" ? "taken" : t.status === "partner" ? "partner" : flagged(t) ? "flagged" : "";
       const cc = claimCheck(t), mineTier = (t.tiers || {})[uid] || 0;
@@ -3927,7 +3973,9 @@ input, textarea { caret-color: var(--accent); }
         <td class="r num c-stat" data-l="Exp">${fmt(expected(t))}</td>
         <td class="c-fit" ${isUs ? "" : `data-l="Pick score"`} ${!isUs && flagged(t) ? `title="Off the pick list: ${offWhy(t)}"` : ""}>${fit}</td>
         <td class="c-st"><div class="status">${status}</div></td></tr>`;
-    }).join("");
+    };
+    $("rows").innerHTML = (seasonMost ? `<tr class="listnote"><td colspan="11">Season-best OPR until a team has played 3 matches here.</td></tr>` : "") + list.map(rowHtml).join("")
+      + (off.length ? `<tr class="grouprow"><td colspan="11"><button type="button" class="groupbtn" id="offToggle" aria-expanded="${offOpen}"><b>Off the pick list · ${off.length}</b><small>Marked do not pick, or can't move. ${offOpen ? "Tap to fold them away." : "Tap to see them."}</small></button></td></tr>${offOpen ? off.map(rowHtml).join("") : ""}` : "");
   }
 
   function renderHeader() {
@@ -4018,7 +4066,7 @@ input, textarea { caret-color: var(--accent); }
     const line = ([id, x]) => `<div>${who(id, id === uid ? "You" : null)}<span>${x.n} count${x.n === 1 ? "" : "s"}${x.over.size ? ` · <b class="qlate">${x.over.size} alliance${x.over.size === 1 ? "" : "s"} too high !</b>` : " · OK"}</span></div>`;
     const n1 = (v) => Math.round(v * 10) / 10, b1 = (v) => `${n1(v)} ball${n1(v) === 1 ? "" : "s"}`;
     el.innerHTML = `<h2>Count check</h2>
-      <p class="sub">Everything counted for an alliance (2 points for each one in the hive or a flower, leaving the start 3, parking 5 in auto and at the end) can't add up to more than the alliance's score. If it does, something was counted twice, or the wrong robot or qual was picked.</p>
+      <details class="ccwhy"><summary>What this checks</summary><p class="sub">Everything counted for an alliance (2 points for each one in the hive or a flower, leaving the start 3, parking 5 in auto and at the end) can't add up to more than the alliance's score. If it does, something was counted twice, or the wrong robot or qual was picked.</p></details>
       ${!alliances ? `<p class="hint">Nothing to check yet. Counts are checked once a qual is played and a scout picked it on the Scouting page.</p>`
         : `${rows.length ? `<div class="crew cc">${rows.map(line).join("")}</div>` : `<p class="hint">You haven't counted a played qual yet.</p>`}
         ${mineFlags.length ? `<div class="ccflags"><b>Looks too high</b>${mineFlags.slice(-6).reverse().map(f => `<button type="button" class="ccflag" data-match="${esc(f.key)}">
@@ -4286,7 +4334,7 @@ input, textarea { caret-color: var(--accent); }
     if ($("stratBody") && !strat.busy) renderStrat();
     if ($("practiceCard")) $("practiceCard").hidden = !current;
     document.querySelectorAll("th button.sort").forEach(b => b.setAttribute("aria-sort", b.dataset.sort === view.sort ? "active" : "none"));
-    $("sortPhone").value = view.sort; $("sortPhoneBox").hidden = view.tab !== "pick"; $("exportBtn").hidden = $("printBtn").hidden = view.tab !== "pick"; $("tierBtn").hidden = readOnly || !uid || view.tab !== "pick";
+    $("sortPhone").value = view.sort; $("sortPhoneBox").hidden = view.tab !== "pick"; $("exportMenu").hidden = view.tab !== "pick"; $("tierBtn").hidden = readOnly || !uid || view.tab !== "pick";
     // your write-ups that are overdue, on the Quals tab so they show from any tab
     const late = current ? myLateCount() : 0; $("tabQuals").dataset.late = late ? String(late) : "";
     $("tabQuals").setAttribute("aria-label", late ? `Quals, ${late} of your write-ups overdue` : "Quals");
@@ -4901,6 +4949,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
   function myTeamsHtml(c) {
     if (!uid || !current) return "";
     const rows = myQualRows();
+    if (!rows.length && canManage()) return "";   // leads hand quals out on Coverage; an empty box only repeats that
     if (!rows.length) return `<div class="myteams none"><b>Your quals</b><span class="hint">${canManage() ? "No quals handed out to you yet. Hand them out on Quals › Coverage." : "No quals handed out to you yet. A lead hands them out at the start of quals."}</span></div>`;
     const late = rows.filter(r => r.m.played && !r.done), next = rows.filter(r => !r.m.played).slice(0, 3), doneN = rows.filter(r => r.done).length;
     const tm = (m) => { const x = m.time || m.scheduled; return x ? new Date(x).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""; };
@@ -5527,18 +5576,25 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
           <div class="toolrow"><div class="seg3 toolseg" role="group" aria-label="Tool">${[["move", "Move"], ["draw", "Draw"], ["erase", "Erase"]].map(([k, l]) => `<button type="button" data-tool="${k}" aria-pressed="${strat.tool === k}">${l}</button>`).join("")}</div>
             <button type="button" class="btn undobtn" id="planUndo" title="Undo your last change (Ctrl+Z)">Undo</button></div>
           <div class="subrow">
-            <div class="inkrow">${INKS.map(([c, l]) => `<button type="button" class="swatch" data-ink="${c}" style="--sw:${c}" aria-label="${l}" aria-pressed="${strat.ink === c}"></button>`).join("")}
-              <label class="check arrowchk"><input type="checkbox" id="arrowChk" ${strat.arrow ? "checked" : ""}> Arrow</label><button type="button" class="btn" id="planClear">Clear</button></div>
-            <div class="stepbtns"><button type="button" class="btn" id="planReset" title="Put this step's robots back where they start">Reset robots</button><button type="button" class="btn" id="planRoute" title="Put a saved Pedro Pathing route on this plan">Pedro routes</button><span class="hint movehint">Robots start each step where the last one ended.</span></div>
+            <div class="inkrow" role="group" aria-label="Line color">${INKS.map(([c, l]) => `<button type="button" class="swatch" data-ink="${c}" style="--sw:${c}" aria-label="${l}" aria-pressed="${strat.ink === c}"></button>`).join("")}</div>
+            <p class="stepbtns movehint">Drag a robot to place it. Each step starts where the last one ended.</p>
             <p class="erasehint">Tap a line, or swipe across several, to erase them.</p>
           </div>
         </div>
         <div class="fieldwrap">${!strat.id ? `<p class="hint">No practice plans yet. Pick "+ New practice plan" above to start one.</p>` : fieldSvg()}</div>
-        <div class="planfoot"><button type="button" class="notebtn" id="planNoteBtn" aria-expanded="false" aria-controls="noteSheet"><b>Who does what</b><span id="notePrev"></span></button><span class="plansaved" id="planSaved"></span></div>
+        <div class="planfoot"><button type="button" class="notebtn" id="planNoteBtn" aria-expanded="false" aria-controls="noteSheet"><b>Who does what</b><span id="notePrev"></span></button>
+          <div class="planmore"><button type="button" class="btn" id="planMoreBtn" aria-expanded="false" aria-controls="planMenu">More</button>
+            <div class="planmenu" id="planMenu" role="group" aria-label="More plan tools" hidden>
+              <button type="button" class="menuitem" id="planRoute">Pedro routes<small>Put a saved route on this step</small></button>
+              <button type="button" class="menuitem" id="planReset">Reset robots<small>Back where they start this step</small></button>
+              <button type="button" class="menuitem" id="planClear">Clear drawing<small>Every line in this step</small></button>
+              <label class="menuitem menucheck"><input type="checkbox" id="arrowChk" ${strat.arrow ? "checked" : ""}><span>Arrowheads on new lines</span></label>
+            </div></div>
+          <span class="plansaved" id="planSaved"></span></div>
         <div class="notesheet" id="noteSheet">
           <div class="sheethead"><b>Who does what</b><button type="button" class="btn primary" id="planNoteDone">Done</button></div>
           ${isFree && strat.id ? `<label class="fld">Plan name<input id="planTitle" maxlength="40" value="${esc(plan?.title || "")}" placeholder="Practice plan" autocomplete="off"></label>` : ""}
-          <label class="fld notefld">Who does what<textarea id="planNote" maxlength="2000" placeholder="${esc(notePlaceholder(strat.id))}"></textarea></label>
+          <label class="fld notefld"><textarea id="planNote" aria-label="Who does what" maxlength="2000" placeholder="${esc(notePlaceholder(strat.id))}"></textarea></label>
           <p class="hint">${canPlan() ? "Saved for the whole team as you go. Everyone sees changes within a few seconds." : esc(planNo())}</p>
           <div class="sheetbtns">${isFree && strat.id ? `<button type="button" class="linkbtn" id="planDel">Remove this practice plan</button>` : ""}</div>
         </div>
@@ -5556,7 +5612,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     const prevTxt = (plan?.note || "").replace(/\s+/g, " ").trim(); $("notePrev").textContent = prevTxt || (canPlan() ? "Tap to add" : "Nothing yet");
     box.querySelectorAll("[data-tool], .swatch, #arrowChk, #planReset, #planRoute, #planClear, #planDel, #planNote, #planTitle").forEach(el => { el.disabled = !canPlan(); });
     $("planUndo").disabled = !strat.undo.some(u => u.id === strat.id);
-    $("planBoard").classList.toggle("viewer", !canPlan()); $("viewNote").hidden = canPlan(); $("viewNote").textContent = canPlan() ? "" : "View only · " + planNo();
+    $("planBoard").classList.toggle("viewer", !canPlan()); $("viewNote").hidden = canPlan(); $("planMoreBtn").hidden = !canPlan(); $("viewNote").textContent = canPlan() ? "" : "View only · " + planNo();
     if (!strat.playing) { $("planPlay").textContent = "Play"; $("planPlay").setAttribute("aria-pressed", "false"); }
     const note = $("planNote"); if (note && document.activeElement !== note) note.value = plan?.note || "";
     const title = $("planTitle"); if (title && document.activeElement !== title) title.value = plan?.title || "";
@@ -5692,7 +5748,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     return { name: txt(d.name, 40) || "Route", start, paths, rot: [0, 1, 2, 3].includes(d.rot) ? d.rot : 0, mir: d.mir === true, by: typeof d.by === "string" ? d.by : "", at: Number(d.at) || 0 };
   }
   let routes = new Map();
-  const pedro = { parsed: null, view: "saved", pick: null, nameFor: null };
+  const pedro = { parsed: null, view: "saved", pick: null, nameFor: null, editing: false };
   const r1 = (v) => Math.round(v * 10) / 10;
   function routeDoc(r) { return { start: { x: r1(r.start.x), y: r1(r.start.y) }, paths: r.paths.slice(0, 40).map(x => ({ k: x.kind === "through" ? "t" : "c", p: x.pts.slice(0, 12).map(q => [r1(q.x), r1(q.y)]) })) }; }
   function saveRoute(id, patch) {
@@ -5725,16 +5781,17 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
       : r ? "Found " + found(lines.length) : typed ? "No route found. Paste code that uses BezierLine, BezierCurve or Paths.line / curve, or a file the Pedro Visualizer saved." : "Paste a route or choose a file.";
     $("routeStatus").classList.toggle("bad", view === "new" && !r && !!typed);
     // leads turn, name and save; a saved route keeps its turn for everyone
-    const canTurn = lead && !!r;
+    const editing = view === "new" || pedro.editing, canTurn = lead && !!r && editing;
+    $("routeEdit").hidden = !lead || !sel; $("routeEdit").setAttribute("aria-expanded", String(pedro.editing)); $("routeEdit").textContent = pedro.editing ? "Done editing" : "Edit route";
     $("routeTurnRow").hidden = !canTurn; $("routeTurnHint").hidden = !canTurn;
     $("routeTurnHint").textContent = sel ? "Turn or mirror it until it matches the field. This route keeps that for everyone." : "If it lands in the wrong spot, turn or mirror it until it matches the field. This device remembers how, and a saved route keeps it.";
     $("routeMirror").setAttribute("aria-pressed", String(o.mir));
-    $("routeNameRow").hidden = !lead || !r;
+    $("routeNameRow").hidden = !lead || !r || !editing;
     const nameKey = view + ":" + (sel ? pedro.pick : "");
     if (pedro.nameFor !== nameKey) { pedro.nameFor = nameKey; $("routeName").value = sel ? sel.name : ""; }
     $("routeSave").textContent = sel ? "Save name" : "Save to list";
     $("routeSave").disabled = !$("routeName").value.trim() || (sel && $("routeName").value.trim() === sel.name);
-    $("routeDel").hidden = !lead || !sel;
+    $("routeDel").hidden = !lead || !sel || !pedro.editing;
     $("routeAdd").disabled = !lines.length || !canPlan();
     $("routeAdd").textContent = `Add to ${STEPS.find(([k]) => k === strat.step)[1]}`;
   }
@@ -5766,8 +5823,11 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     if (!$("routeName").value.trim()) $("routeName").value = f.name.replace(/\.[^.]+$/, "").slice(0, 40);
     pedro.parsed = readRoute($("routeText").value); renderRoute();
   });
-  $("routeTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-rview]"); if (!b) return; pedro.view = b.dataset.rview; renderRoute(); });
-  $("routeList").addEventListener("click", (e) => { const b = e.target.closest("[data-rpick]"); if (!b) return; pedro.pick = b.dataset.rpick; renderRoute(); });
+  $("routeTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-rview]"); if (!b) return; pedro.view = b.dataset.rview; pedro.editing = false; renderRoute(); });
+  $("routeList").addEventListener("click", (e) => { const b = e.target.closest("[data-rpick]"); if (!b) return; pedro.pick = b.dataset.rpick; pedro.editing = false; renderRoute(); });
+  $("routeEdit").onclick = () => { pedro.editing = !pedro.editing; renderRoute(); };
+  // closing the sheet puts the keyboard back on the plan's More button (the menu that opened it is gone)
+  $("routeDlg").addEventListener("close", () => { pedro.editing = false; const b = $("planMoreBtn"); if (b && b.isConnected && !b.hidden) b.focus({ preventScroll: true }); });
   const turnRoute = (change) => {
     const sel = routePicked();
     if (sel) { if (!canManage()) return; const o = change({ rot: sel.rot, mir: sel.mir }); saveRoute(pedro.pick, { rot: o.rot, mir: o.mir }); return; }
@@ -5781,14 +5841,19 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     if (sel) { saveRoute(pedro.pick, { name }); toast(`Renamed to “${name}”`); return; }
     if (!pedro.parsed) return;
     const id = rid(); saveRoute(id, { name, ...routeDoc(pedro.parsed), rot: routeOrient.rot, mir: routeOrient.mir });
-    pedro.view = "saved"; pedro.pick = id; pedro.nameFor = null; renderRoute(); toast(`Saved “${name}” for the team`);
+    pedro.view = "saved"; pedro.pick = id; pedro.nameFor = null; pedro.editing = false; renderRoute(); toast(`Saved “${name}” for the team`);
   };
   $("routeDel").onclick = async () => {
     const sel = routePicked(); if (!sel || !canManage()) return;
     if (!(await confirmBox("Delete this route?", `“${sel.name}” comes off the team's list. Plans it was already put on keep their lines.`, "Delete"))) return;
-    const id = pedro.pick; saveRoute(id, { gone: true }); routes.delete(id); pedro.pick = null; renderRoute();
+    const id = pedro.pick; saveRoute(id, { gone: true }); routes.delete(id); pedro.pick = null; pedro.editing = false; renderRoute();
   };
   $("routeAdd").onclick = addRoute;
+  // the Plan page's More menu closes when you tap anywhere else, or press Escape
+  const closePlanMenu = () => { const m = $("planMenu"); if (m && !m.hidden) { m.hidden = true; $("planMoreBtn")?.setAttribute("aria-expanded", "false"); return true; } return false; };
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".planmore")) closePlanMenu(); });
+  document.addEventListener("focusout", (e) => { if (e.target.closest?.(".planmore") && !e.relatedTarget?.closest?.(".planmore") && e.relatedTarget) closePlanMenu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && closePlanMenu()) { e.preventDefault(); e.stopPropagation(); $("planMoreBtn")?.focus(); } }, true);
   $("routeNo").onclick = $("routeX").onclick = () => $("routeDlg").close();
   // follow one finger (or the mouse) until it lifts; a second finger meanwhile is ignored
   function track(svg, e, onMove, onEnd) {
@@ -5871,6 +5936,8 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
       savePlan(u.id, { steps: { [u.step]: st } });
       renderStrat(); return;
     }
+    if (b.id === "planMoreBtn") { const m = $("planMenu"), open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open && e.detail === 0) m.querySelector("button")?.focus(); return; }   // from the keyboard: straight into the menu
+    if (b.closest("#planMenu")) { $("planMenu").hidden = true; $("planMoreBtn").setAttribute("aria-expanded", "false"); }
     if (b.id === "planPlay") { playPlan(); return; }
     if (b.id === "planRoute") { openRoute(); return; }
     if (b.id === "planStart") { const nid = "f" + rid(); strat.id = nid; strat.step = "auto"; strat.built = null; savePlan(nid, { title: "Practice plan 1" }); renderStrat(); return; }
@@ -5974,6 +6041,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
   $("qAll").onclick = () => { qualOurs = false; qualCover = false; render(); };
   $("qCover").onclick = () => { qualCover = true; render(); };
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-cvp]"); if (b) { coverPlayed = b.dataset.cvp === "1"; render(); } });
+  document.addEventListener("click", (e) => { if (e.target.closest("#offToggle")) { offOpen = !offOpen; render(); $("offToggle")?.focus(); } });
   $("qRefresh").onclick = () => loadQuals(true);
   // a message showing inside a window that closes moves back to the page
   const toastHome = new MutationObserver(() => { const el = $("toast"), d = el.parentElement; if (d && d.tagName === "DIALOG" && !d.open) document.body.appendChild(el); });
@@ -6042,7 +6110,6 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     renderTry(); $("tryBlue").focus();
   };
   $("tryClear").onclick = () => { $("tryRed").value = ""; $("tryBlue").value = ""; renderTry(); $("tryRed").focus(); };
-  $("notesOnly").addEventListener("change", () => render());
   $("notesWho").addEventListener("change", () => render());
   $("homeBtn").onclick = () => goTo(null);
   // the logo and name go home too (to the competitions page), the way most sites work
@@ -6115,6 +6182,8 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
   }
   window.addEventListener("beforeprint", buildPrintSheet);
   document.addEventListener("click", (e) => { if (e.target.closest("[data-print]")) { buildPrintSheet(); window.print(); } });
+  document.addEventListener("click", (e) => { const m = $("exportMenu"); if (m && m.open && (!e.target.closest("#exportMenu") || e.target.closest(".exportlist button"))) m.open = false; });
+  document.addEventListener("keydown", (e) => { const m = $("exportMenu"); if (e.key === "Escape" && m && m.open) { m.open = false; m.querySelector("summary").focus(); e.preventDefault(); } });
   $("exportBtn").onclick = () => {
     const q = (s) => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s);
     const c = compute();
