@@ -508,6 +508,13 @@ a { color: var(--accent-ink); }
 .pviewsw.four { grid-template-columns: repeat(4, 1fr); width: min(100%, 460px); }
 /* the board fills its window: tools on top, the field as big as the space left, notes behind a button. Nothing scrolls. */
 #matchDlg:has(#stratBody), #planDlg { width: min(1080px, calc(100vw - 32px)); height: min(920px, calc(100vh - 32px)); height: min(920px, calc(100dvh - 32px)); overflow: hidden; }
+/* every match page is the same size, so the header and page tabs never move */
+@media (min-width: 561px) { #matchDlg { width: min(1080px, calc(100vw - 32px)); height: min(920px, calc(100vh - 32px)); height: min(920px, calc(100dvh - 32px)); scrollbar-gutter: stable; } }   /* phones: full screen, as before */   /* the tabs don't shift when one page scrolls and another doesn't */
+#matchDlg:has(#stratBody) .mpages { margin-top: 4px; }   /* the plan page packs tighter below; this keeps its tabs where the other pages have them */
+@media (max-width: 560px) { #matchDlg:has(#stratBody) .mpages { margin-top: 6px; } }
+#matchDlg .dlghead { align-items: center; }
+#matchDlg .dlghead > div:first-child { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+#matchDlg .dlghead small { margin-top: 0; flex-wrap: nowrap; overflow: hidden; }
 #matchDlg:has(#stratBody) .dlg, #planDlg .dlg { height: 100%; min-height: 0; overflow: hidden; gap: 10px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
 #matchDlg:has(#stratBody) :is(.malli, .mpred, .dlgfoot), #planDlg .dlgfoot { display: none; }
 #stratBody { flex: 1 1 0; min-height: 0; }
@@ -548,6 +555,8 @@ a { color: var(--accent-ink); }
 .weightsnow .hint { margin: 0; }
 .wnhead { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 #routeDlg { width: min(760px, calc(100vw - 32px)); }
+@media (max-width: 560px) { #routeDlg .dlg { min-height: 100%; } #routeDlg .dlgfoot { margin-top: auto; } }
+.linkbtn.routeedit, .linkbtn.routedel { min-height: 44px; }
 .routedlg textarea { font-family: var(--f-mono); font-size: 14px; min-height: 96px; }
 .routefile { display: flex; align-items: center; gap: 10px; position: relative; }
 .routefile input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -617,7 +626,8 @@ a { color: var(--accent-ink); }
 }
 @media (max-width: 560px) {
   #matchDlg:has(#stratBody), #planDlg { width: 100%; height: 100%; height: 100dvh; }
-  #matchDlg:has(#stratBody) .dlg, #planDlg .dlg { padding: 8px 12px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+  #planDlg .dlg { padding: 8px 12px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+  #matchDlg:has(#stratBody) .dlg { padding: 0 max(16px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right, 0px)); gap: 8px; }
   .planboard { gap: 8px; }
   .stepseg button, .toolseg button, .undobtn, .playbtn { min-height: 42px; }
   /* one line on top of every match page ("Q1 · We lost 48–53", or "Q5 · Sat 12:38 PM"), so the page tabs never move */
@@ -982,7 +992,7 @@ td.rk { font-family: var(--f-display); font-weight: 800; font-size: 19px; color:
 .status button { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 0 14px; min-height: 36px; font-size: 14px; cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .status button:hover { border-color: var(--accent); } }
 .status button[data-pick]:not(.on-pick):not(:disabled) { border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.status button.on-taken { background: var(--sunk); border-color: var(--line); color: var(--muted); }
+.status button.on-taken { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 700; }   /* chosen, so it reads as on, not as unavailable */
 tr.taken .status button[data-pick]:not(.on-pick) { border-color: var(--line); color: var(--muted); font-weight: 500; }
 .status button.on-pick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 tr.flagged .status button[data-pick]:not(.on-pick):not(:disabled) { border-color: var(--line); color: var(--muted); font-weight: 500; }   /* still the lead's call */
@@ -1609,6 +1619,17 @@ input, textarea { caret-color: var(--accent); }
 .cvchip.gap { border: 1.5px dashed #d97706; }
 html:root .cvchip.gap.past { border: 1px solid var(--line); } html:root .cvchip.gap.past small { color: var(--muted); font-weight: 400; }   /* after the match a gap is history, not a to-do */
 .cvchip.gap small { color: #854d0e; font-weight: 600; }
+.cvassign.folded { padding: 0; }
+.cvsum { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cvsum > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.cvsum small { font-size: 13px; color: var(--muted); }
+.cvsum.open { padding: 0 0 4px; min-height: 44px; }
+.cvchg { flex: none; font-weight: 700; color: var(--accent-ink); }
+.cvsum:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.mnnarrow { display: none; }
+@media (max-width: 560px) { .mnwide { display: none; } .mnnarrow { display: inline; } .mpages button { padding-inline: 6px; white-space: nowrap; } }   /* four tabs fit on one line on a phone */
+.mywu { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.mywu .btn { align-self: flex-start; min-height: 48px; }
 .cvchip.done small { color: #15803d; font-weight: 600; } .cvchip.late small { color: #b91c1c; font-weight: 600; }
 :root[data-theme="dark"] .cvchip.gap small, :root[data-theme="dark"] .cvwarn { color: #fbbf24; }
 :root[data-theme="dark"] .cvchip.done small { color: #4ade80; } :root[data-theme="dark"] .cvchip.late small { color: #f87171; }
@@ -3676,6 +3697,12 @@ input, textarea { caret-color: var(--accent); }
     </article>`;
   }
   // the pre-match briefing: what the drive team needs before one of our matches, on one screen
+  // the robot handed to me in this qual, if any (so the match window can send me to the right write-up)
+  function myRobotIn(m, key) {
+    if (!m || !uid) return null;
+    for (const x of [...m.red, ...m.blue]) { const a = (teams.get(x.n) || {}).assigned?.[uid]; if (a && (!Array.isArray(a.quals) || a.quals.includes(key))) return x.n; }
+    return null;
+  }
   function isOurMatch(m) { const us = settings.us; return !!m && [...m.red, ...m.blue].some(x => x.n === us); }
   function briefingHtml(m) {
     const us = settings.us, ours = isOurMatch(m), usRed = m.red.some(x => x.n === us), c = compute();
@@ -3719,8 +3746,8 @@ input, textarea { caret-color: var(--accent); }
       </div>`;
     };
     return `<div class="brief">
-      ${ours ? `<p class="bline"><span class="ourmatch">★ Our match</span> We're <b class="${usRed ? "r" : "b"}">${usRed ? "Red" : "Blue"}</b>${mine.length > 1 ? ` with ${mine.filter(n => n !== us).map(n => `<b>${esc(n)}</b>`).join(" and ")}` : ""}${m.played && resultOf(m) ? ` · <b>${esc(resultOf(m).text.replace(/^We/, "we"))}</b>${win != null ? ` (we were given ${win}%)` : ""}` : win != null ? ` · <b>${win}%</b> to win, about ${Math.round(usRed ? pr.red : pr.blue)} to ${Math.round(usRed ? pr.blue : pr.red)}${playedHere() < EARLY_QUALS ? ` <small class="hint">(early guess: ${playedHere()} qual${playedHere() === 1 ? "" : "s"} played here)</small>` : ""}` : ""}.</p>`
-        : `<p class="bline"><b class="r">Red</b> ${mine.map(n => `<b>${esc(n)}</b>`).join(" and ")} vs <b class="b">Blue</b> ${theirs.map(n => `<b>${esc(n)}</b>`).join(" and ")}${m.played && resultOf(m) ? ` · <b>${esc(resultOf(m).text)}</b>` : pr ? ` · <b>${pr.pRed >= 0.5 ? "Red" : "Blue"} ${Math.round((pr.pRed >= 0.5 ? pr.pRed : 1 - pr.pRed) * 100)}%</b> to win, about ${Math.round(pr.red)} to ${Math.round(pr.blue)}` : ""}.<br><small class="hint">Team ${esc(us)} isn't in this match.</small></p>`}
+      ${ours ? `<p class="bline"><span class="ourmatch">★ Our match</span> We're <b class="${usRed ? "r" : "b"}">${usRed ? "Red" : "Blue"}</b>${mine.length > 1 ? ` with ${mine.filter(n => n !== us).map(n => `<b>${esc(n)}</b>`).join(" and ")}` : ""}.</p>`
+        : `<p class="bline"><b class="r">Red</b> ${mine.map(n => `<b>${esc(n)}</b>`).join(" and ")} vs <b class="b">Blue</b> ${theirs.map(n => `<b>${esc(n)}</b>`).join(" and ")}.<br><small class="hint">Team ${esc(us)} isn't in this match.</small></p>`}
 
       <h3 class="mside">What scouts saw in ${esc(label)}</h3>
       ${tips.length ? `<ul class="btips">${tips.map(x => `<li>${x}</li>`).join("")}</ul>`
@@ -3757,7 +3784,7 @@ input, textarea { caret-color: var(--accent); }
     $("matchForm").innerHTML = `
       <div class="dlghead"><div><h2>${esc(m ? (m.level === "Quals" ? "Q" : "") + m.id : matchLabelOf(key))}</h2><small class="mhmeta">${m && m.time ? `<span class="mwhen ${m.played ? "mwas" : ""}">${esc(new Date(m.time).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }))}</span>` : ""}${m ? (m.played ? (resultOf(m) ? `<b class="mres ${resultOf(m).cls}">${esc(resultOf(m).text)}</b>` : "<span>Played</span>") : `<span class="mnotyet">Not played yet</span>`) : ""}</small></div>
         ${nav}<button type="button" class="x" data-mclose aria-label="Close">×</button></div>
-      <div class="pviewsw mpages ${m ? (ours ? "four" : "three") : ""}" role="group" aria-label="Match window page">${m ? `<button type="button" data-mpage="brief" aria-pressed="${matchPage === "brief"}">Briefing</button>` : ""}<button type="button" data-mpage="scout" aria-pressed="${matchPage === "scout"}">Robots</button><button type="button" data-mpage="notes" aria-pressed="${matchPage === "notes"}">Notes${notes.length ? ` · ${notes.length}` : ""}</button>${m && ours ? `<button type="button" data-mpage="plan" aria-pressed="${matchPage === "plan"}">Plan${plans.has(key) ? " ✎" : ""}</button>` : ""}</div>
+      <div class="pviewsw mpages ${m ? (ours ? "four" : "three") : ""}" role="group" aria-label="Match window page">${m ? `<button type="button" data-mpage="brief" aria-pressed="${matchPage === "brief"}">Briefing</button>` : ""}<button type="button" data-mpage="scout" aria-pressed="${matchPage === "scout"}">Robots</button><button type="button" data-mpage="notes" aria-pressed="${matchPage === "notes"}" aria-label="Match notes${notes.length ? `, ${notes.length}` : ""}"><span class="mnwide">Match notes</span><span class="mnnarrow">Notes</span>${notes.length ? `&nbsp;· ${notes.length}` : ""}</button>${m && ours ? `<button type="button" data-mpage="plan" aria-pressed="${matchPage === "plan"}">Plan${plans.has(key) ? " ✎" : ""}</button>` : ""}</div>
       ${m ? `<div class="malli">${side(m.red, "red")}${side(m.blue, "blue")}</div>` : ""}
       ${m && lastPred && lastPred.out.get(key) ? predStrip(lastPred.out.get(key), m.played && m.redScore != null && m.redScore !== m.blueScore ? !!lastPred.out.get(key).right : null, !!(m.played && m.redScore != null), m) : ""}
       ${matchPage === "plan" && m ? `<div id="stratBody" data-own></div><div class="dlgfoot sticky"><button type="button" class="btn" data-mclose>Close</button></div>` : matchPage === "brief" && m ? briefingHtml(m) : matchPage === "scout" ? (m ? `<div class="mscout">
@@ -3769,7 +3796,8 @@ input, textarea { caret-color: var(--accent); }
           ${x.text ? `<div class="ntext ${isLong(x.text) ? "long" : ""}">${esc(x.text)}</div>${isLong(x.text) ? `<button type="button" class="linkbtn nmore" data-nmore aria-expanded="false">Show the whole note</button>` : ""}` : ""}${x.team ? countsLine(x.counts) : ""}</div>`).join("")
         : dinoEmpty("No notes yet", "Be the first to say what happened in this match.", "", "console")}</div>
       <div class="mcompose">
-        ${canWrite ? `<label class="fld">Add a note<textarea id="mNote" maxlength="2000" placeholder="What happened this match: who scored, who broke down, defense, penalties…">${esc(keep)}</textarea></label>
+        ${canWrite && myRobotIn(m, key) ? `<div class="mywu"><button type="button" class="btn primary" data-team="${myRobotIn(m, key)}" data-wq="${esc(key)}">Write up ${esc(myRobotIn(m, key))} ›</button><small class="hint">Your robot in this qual. Counts and ratings go in the write-up; the box below is for the match as a whole.</small></div>` : ""}
+        ${canWrite ? `<label class="fld">Add a match note<textarea id="mNote" maxlength="2000" placeholder="What happened this match: who scored, who broke down, defense, penalties…">${esc(keep)}</textarea></label>
         <div class="dlgfoot"><button type="button" class="btn" data-mclose>Close</button><button type="submit" class="btn primary">Add note</button></div>`
         : `<p class="hint">${!db ? "Notes save only when the board is connected." : !uid ? "Enter your scout code to add notes." : "This device can't save notes right now."}</p><div class="dlgfoot"><button type="button" class="btn" data-mclose>Close</button></div>`}
       </div>`}`;
@@ -3842,7 +3870,7 @@ input, textarea { caret-color: var(--accent); }
     const top = c.ranked.find(t => t.status !== "taken" && t.status !== "partner" && !t.dnp);
     $("pickBarHint").textContent = pickOpen ? "Best pick and projected alliance."
       : partners.length ? `Our pick${partners.length > 1 ? "s" : ""}: ${partners.map(t => t.number).join(", ")}.`
-      : top ? `Top of the pick list right now: ${top.number}${top.name ? " " + top.name : ""}.` : "Open when elims come around.";
+      : top ? `Top of the pick list right now: ${top.number}${top.name ? " " + top.name : ""}.` : c.all.length ? "No one left to pick: every other team is taken or off the list." : "Open when elims come around.";
   }
   function renderNext(c) {
     const el = $("next");
@@ -3960,7 +3988,7 @@ input, textarea { caret-color: var(--accent); }
       const scout = sc.overall != null ? `<span class="scout"><b>${sc.overall.toFixed(1)}</b><small>/10 · ${sc.count} scout${sc.count === 1 ? "" : "s"}</small>${soTxt}</span>` : `<span class="scout"><span class="none">not rated</span>${soTxt}</span>`;
       const fit = isUs ? "" : `<div class="fit"><div class="track"><span style="width:${c.fit.get(t.number)}%"></span></div><span class="num">${c.fit.get(t.number)}</span></div>`;
       const status = isUs ? `<span class="us">US</span>` :
-        `<button type="button" data-taken="${t.number}" class="${t.status === "taken" ? "on-taken" : ""}" aria-pressed="${t.status === "taken"}" ${dis}>Taken</button>
+        `<button type="button" data-taken="${t.number}" class="${t.status === "taken" ? "on-taken" : ""}" aria-pressed="${t.status === "taken"}" ${dis}>${t.status === "taken" ? "Taken ✓" : "Taken"}</button>
          <button type="button" data-pick="${t.number}" class="${t.status === "partner" ? "on-pick" : ""}" aria-pressed="${t.status === "partner"}" ${dis}>${t.status === "partner" ? "Picked" : "Pick"}</button>`;
       return `<tr class="${cls}">
         <td class="rk c-rk">${isUs || t.status === "taken" ? "" : (fitRank.get(t.number) ?? "")}</td>
@@ -4805,15 +4833,19 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     return [...coverPool].filter(k => scouts.has(k.slice(2)) && !scouts.get(k.slice(2)).pending);
   }
   function savePool() { try { localStorage.setItem("ss51-pool-" + current, JSON.stringify([...coverPool])); } catch {} }
+  let handoutOpen = false;
   function handoutHtml(upCount) {
     if (!canManage()) return "";
+    const handedTo = new Set(); for (const t of teams.values()) for (const [k, v] of Object.entries(t.assigned || {})) if (v) handedTo.add(k);
+    if (handedTo.size && !handoutOpen) return `<div class="cvassign folded"><button type="button" class="cvsum" data-handout aria-expanded="false"><span><b>Hand out quals</b><small>Handed out to ${handedTo.size} scout${handedTo.size === 1 ? "" : "s"}. Change who's scouting or run it again.</small></span><span class="cvchg">Change</span></button></div>`;
     const pool = poolNow(), roster = [...scouts.entries()].filter(([, x]) => !x.pending).sort((a, b) => nameOf("s_" + a[0]).localeCompare(nameOf("s_" + b[0])));
-    return `<div class="cvassign"><b>Hand out quals</b>
+    return `<div class="cvassign">${handedTo.size ? `<button type="button" class="cvsum open" data-handout aria-expanded="true"><span><b>Hand out quals</b></span><span class="cvchg">Done</span></button>` : "<b>Hand out quals</b>"}
       <span class="hint">Tick who's scouting today, then assign. Every qual not played yet gets its robots (not ours) handed out at random and evenly. Run it again if people come or go; played quals keep their record.</span>
       <div class="cvpool" role="group" aria-label="Who's scouting today">${roster.map(([id]) => { const k = "s_" + id; return `<label class="cvpick ${pool.includes(k) ? "on" : ""}"><input type="checkbox" data-cvpool="${esc(k)}" ${pool.includes(k) ? "checked" : ""}> ${who(k, k === uid ? "You" : null)}</label>`; }).join("")}</div>
       <div class="abtns"><button type="button" class="btn primary" data-cvassign ${upCount && pool.length ? "" : "disabled"}>Assign ${upCount} qual${upCount === 1 ? "" : "s"} to ${pool.length} scout${pool.length === 1 ? "" : "s"}</button>
         <button type="button" class="btn" data-cvclear ${upCount ? "" : "disabled"}>Clear coming-up quals</button></div></div>`;
   }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-handout]"); if (!b) return; handoutOpen = !handoutOpen; render(); document.querySelector("[data-handout]")?.focus(); });
   document.addEventListener("change", (e) => {
     const box = e.target.closest && e.target.closest("[data-cvpool]"); if (!box) return;
     poolNow(); box.checked ? coverPool.add(box.dataset.cvpool) : coverPool.delete(box.dataset.cvpool); savePool(); render();
@@ -4829,6 +4861,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
     const pool = poolNow(), { plan, up, load, live } = randomPlan(pool, list);
     if (!(await confirmBox("Hand out the quals?", `${pool.length} scout${pool.length === 1 ? "" : "s"} share the robots in the ${up.length} qual${up.length === 1 ? "" : "s"} still to come (about ${Math.round(Math.max(...load.values(), 0))} each). This replaces who's down for those quals; played quals keep their record${live ? `, and ${live}, already under way, stays as it is` : ""}.`, "Assign"))) return;
     const n = applyPlan(plan, up);
+    handoutOpen = false;   // done: fold the card back to one line
     toast(`Quals handed out to ${pool.length} scout${pool.length === 1 ? "" : "s"}${n ? "" : " (nothing changed)"}`);
   });
 
@@ -5852,7 +5885,7 @@ ${notes.length ? notes.map(x => `- [${ordinal(x.n)}] ${nameOf(x.by)}, ${when(x.a
   // the Plan page's More menu closes when you tap anywhere else, or press Escape
   const closePlanMenu = () => { const m = $("planMenu"); if (m && !m.hidden) { m.hidden = true; $("planMoreBtn")?.setAttribute("aria-expanded", "false"); return true; } return false; };
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".planmore")) closePlanMenu(); });
-  document.addEventListener("focusout", (e) => { if (e.target.closest?.(".planmore") && !e.relatedTarget?.closest?.(".planmore") && e.relatedTarget) closePlanMenu(); });
+  document.addEventListener("focusout", (e) => { if (e.target.closest?.(".planmore") && !e.relatedTarget?.closest?.(".planmore")) setTimeout(() => { if (!document.activeElement?.closest?.(".planmore")) closePlanMenu(); }, 0); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && closePlanMenu()) { e.preventDefault(); e.stopPropagation(); $("planMoreBtn")?.focus(); } }, true);
   $("routeNo").onclick = $("routeX").onclick = () => $("routeDlg").close();
   // follow one finger (or the mouse) until it lifts; a second finger meanwhile is ignored
